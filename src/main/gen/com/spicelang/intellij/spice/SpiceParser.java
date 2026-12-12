@@ -811,7 +811,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // specifierLst? baseDataType (MUL | BITWISE_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET)*
+  // specifierLst? baseDataType (MUL | BITWISE_AND | LOGICAL_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET)*
   public static boolean dataType(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "dataType")) return false;
     boolean r;
@@ -830,7 +830,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // (MUL | BITWISE_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET)*
+  // (MUL | BITWISE_AND | LOGICAL_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET)*
   private static boolean dataType_2(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "dataType_2")) return false;
     while (true) {
@@ -841,40 +841,41 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // MUL | BITWISE_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET
+  // MUL | BITWISE_AND | LOGICAL_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET
   private static boolean dataType_2_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "dataType_2_0")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, MUL);
     if (!r) r = consumeToken(b, BITWISE_AND);
-    if (!r) r = dataType_2_0_2(b, l + 1);
+    if (!r) r = consumeToken(b, LOGICAL_AND);
+    if (!r) r = dataType_2_0_3(b, l + 1);
     exit_section_(b, m, null, r);
     return r;
   }
 
   // LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET
-  private static boolean dataType_2_0_2(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "dataType_2_0_2")) return false;
+  private static boolean dataType_2_0_3(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "dataType_2_0_3")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, LBRACKET);
-    r = r && dataType_2_0_2_1(b, l + 1);
+    r = r && dataType_2_0_3_1(b, l + 1);
     r = r && consumeToken(b, RBRACKET);
     exit_section_(b, m, null, r);
     return r;
   }
 
   // (INT_LIT | TYPE_IDENTIFIER)?
-  private static boolean dataType_2_0_2_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "dataType_2_0_2_1")) return false;
-    dataType_2_0_2_1_0(b, l + 1);
+  private static boolean dataType_2_0_3_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "dataType_2_0_3_1")) return false;
+    dataType_2_0_3_1_0(b, l + 1);
     return true;
   }
 
   // INT_LIT | TYPE_IDENTIFIER
-  private static boolean dataType_2_0_2_1_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "dataType_2_0_2_1_0")) return false;
+  private static boolean dataType_2_0_3_1_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "dataType_2_0_3_1_0")) return false;
     boolean r;
     r = consumeToken(b, INT_LIT);
     if (!r) r = consumeToken(b, TYPE_IDENTIFIER);

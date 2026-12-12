@@ -119,7 +119,7 @@ lambdaProc ::= P LPAREN paramLst? RPAREN lambdaAttr? stmtLst
 lambdaExpr ::= LPAREN paramLst? RPAREN ARROW assignExpr
 
 // Types
-dataType ::= specifierLst? baseDataType (MUL | BITWISE_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET)*
+dataType ::= specifierLst? baseDataType (MUL | BITWISE_AND | LOGICAL_AND | LBRACKET (INT_LIT | TYPE_IDENTIFIER)? RBRACKET)*
 baseDataType ::= TYPE_DOUBLE | TYPE_INT | TYPE_SHORT | TYPE_LONG | TYPE_BYTE | TYPE_CHAR | TYPE_STRING | TYPE_BOOL | TYPE_DYN | customDataType | functionDataType
 customDataType ::= (IDENTIFIER SCOPE_ACCESS)* TYPE_IDENTIFIER (LESS typeLst GREATER)?
 functionDataType ::= (P | F LESS dataType GREATER) LPAREN typeLst? RPAREN
