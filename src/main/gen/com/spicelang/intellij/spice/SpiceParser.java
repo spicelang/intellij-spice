@@ -2604,7 +2604,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | modAttr | docCom | lineCom | blockCom)*
+  // (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr | docCom | lineCom | blockCom)*
   static boolean spiceFile(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "spiceFile")) return false;
     while (true) {
@@ -2615,7 +2615,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | modAttr | docCom | lineCom | blockCom
+  // mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr | docCom | lineCom | blockCom
   private static boolean spiceFile_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "spiceFile_0")) return false;
     boolean r;
@@ -2631,10 +2631,25 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     if (!r) r = globalVarDef(b, l + 1);
     if (!r) r = importDef(b, l + 1);
     if (!r) r = extDecl(b, l + 1);
+    if (!r) r = staticAssertStmt(b, l + 1);
     if (!r) r = modAttr(b, l + 1);
     if (!r) r = docCom(b, l + 1);
     if (!r) r = lineCom(b, l + 1);
     if (!r) r = blockCom(b, l + 1);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // STATIC_ASSERT LPAREN assignExpr COMMA STRING_LIT RPAREN SEMICOLON
+  public static boolean staticAssertStmt(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "staticAssertStmt")) return false;
+    if (!nextTokenIs(b, STATIC_ASSERT)) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeTokens(b, 0, STATIC_ASSERT, LPAREN);
+    r = r && assignExpr(b, l + 1);
+    r = r && consumeTokens(b, 0, COMMA, STRING_LIT, RPAREN, SEMICOLON);
+    exit_section_(b, m, STATIC_ASSERT_STMT, r);
     return r;
   }
 
@@ -2664,7 +2679,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // LBRACE (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | unsafeBlock | anonymousBlockStmt)* RBRACE
+  // LBRACE (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | staticAssertStmt | unsafeBlock | anonymousBlockStmt)* RBRACE
   public static boolean stmtLst(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "stmtLst")) return false;
     if (!nextTokenIs(b, LBRACE)) return false;
@@ -2677,7 +2692,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  // (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | unsafeBlock | anonymousBlockStmt)*
+  // (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | staticAssertStmt | unsafeBlock | anonymousBlockStmt)*
   private static boolean stmtLst_1(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "stmtLst_1")) return false;
     while (true) {
@@ -2688,7 +2703,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | unsafeBlock | anonymousBlockStmt
+  // stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | staticAssertStmt | unsafeBlock | anonymousBlockStmt
   private static boolean stmtLst_1_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "stmtLst_1_0")) return false;
     boolean r;
@@ -2700,6 +2715,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     if (!r) r = ifStmt(b, l + 1);
     if (!r) r = switchStmt(b, l + 1);
     if (!r) r = assertStmt(b, l + 1);
+    if (!r) r = staticAssertStmt(b, l + 1);
     if (!r) r = unsafeBlock(b, l + 1);
     if (!r) r = anonymousBlockStmt(b, l + 1);
     return r;

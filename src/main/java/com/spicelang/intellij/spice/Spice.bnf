@@ -19,7 +19,7 @@
 }
 
 // Top level definitions and declarations
-spiceFile ::= (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | modAttr | docCom | lineCom | blockCom)*
+spiceFile ::= (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr | docCom | lineCom | blockCom)*
 docCom ::= DOC_COMMENT
 lineCom ::= LINE_COMMENT
 blockCom ::= BLOCK_COMMENT
@@ -53,7 +53,7 @@ defaultBranch ::= DEFAULT COLON stmtLst
 anonymousBlockStmt ::= stmtLst
 
 // Statements, declarations, definitions and lists
-stmtLst ::= LBRACE (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | unsafeBlock | anonymousBlockStmt)* RBRACE
+stmtLst ::= LBRACE (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | staticAssertStmt | unsafeBlock | anonymousBlockStmt)* RBRACE
 typeLstWithEllipsis ::= typeLst (COMMA ELLIPSIS)?
 typeLst ::= dataType (COMMA dataType)*
 typeAltsLst ::= dataType (BITWISE_OR dataType)*
@@ -79,6 +79,7 @@ breakStmt ::= BREAK INT_LIT?
 continueStmt ::= CONTINUE INT_LIT?
 fallthroughStmt ::= FALLTHROUGH
 assertStmt ::= ASSERT assignExpr SEMICOLON
+staticAssertStmt ::= STATIC_ASSERT LPAREN assignExpr COMMA STRING_LIT RPAREN SEMICOLON
 
 // Builtin functions
 builtinCall ::= printfCall | sizeOfCall | alignOfCall | typeIdCall | lenCall | panicCall | sysCall

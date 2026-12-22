@@ -95,6 +95,7 @@ public class SpiceSyntaxHighlighter extends SyntaxHighlighterBase {
         if (tokenType.equals(SpiceTypes.CASE)) return KEYWORD_KEY;
         if (tokenType.equals(SpiceTypes.DEFAULT)) return KEYWORD_KEY;
         if (tokenType.equals(SpiceTypes.ASSERT)) return KEYWORD_KEY;
+        if (tokenType.equals(SpiceTypes.STATIC_ASSERT)) return KEYWORD_KEY;
         if (tokenType.equals(SpiceTypes.FOR)) return KEYWORD_KEY;
         if (tokenType.equals(SpiceTypes.FOREACH)) return KEYWORD_KEY;
         if (tokenType.equals(SpiceTypes.DO)) return KEYWORD_KEY;

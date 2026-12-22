@@ -1,6 +1,7 @@
 # IntelliJ Spice Changelog
 
 ## [Unreleased]
+- Add support for `static_assert`, both at file level and inside function bodies
 - Reformat Spice files with the formatter of the Spice compiler (`spice format`)
 - Add the settings page "Settings | Languages & Frameworks | Spice" to configure the Spice compiler and the formatter
 
