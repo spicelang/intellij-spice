@@ -319,6 +319,10 @@ public class SpiceVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
+  public void visitStaticAssertStmt(@NotNull SpiceStaticAssertStmt o) {
+    visitPsiElement(o);
+  }
+
   public void visitStmt(@NotNull SpiceStmt o) {
     visitPsiElement(o);
   }

@@ -26,6 +26,9 @@ public interface SpiceStmtLst extends PsiElement {
   List<SpiceIfStmt> getIfStmtList();
 
   @NotNull
+  List<SpiceStaticAssertStmt> getStaticAssertStmtList();
+
+  @NotNull
   List<SpiceStmt> getStmtList();
 
   @NotNull

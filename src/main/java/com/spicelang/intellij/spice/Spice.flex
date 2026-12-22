@@ -64,6 +64,7 @@ switch                                            { return SpiceTypes.SWITCH; }
 case                                              { return SpiceTypes.CASE; }
 default                                           { return SpiceTypes.DEFAULT; }
 assert                                            { return SpiceTypes.ASSERT; }
+static_assert                                     { return SpiceTypes.STATIC_ASSERT; }
 for                                               { return SpiceTypes.FOR; }
 foreach                                           { return SpiceTypes.FOREACH; }
 do                                                { return SpiceTypes.DO; }

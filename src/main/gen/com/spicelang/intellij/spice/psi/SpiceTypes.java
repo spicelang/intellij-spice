@@ -86,6 +86,7 @@ public interface SpiceTypes {
   IElementType SIZE_OF_CALL = new SpiceElementType("SIZE_OF_CALL");
   IElementType SPECIFIER = new SpiceElementType("SPECIFIER");
   IElementType SPECIFIER_LST = new SpiceElementType("SPECIFIER_LST");
+  IElementType STATIC_ASSERT_STMT = new SpiceElementType("STATIC_ASSERT_STMT");
   IElementType STMT = new SpiceElementType("STMT");
   IElementType STMT_LST = new SpiceElementType("STMT_LST");
   IElementType STRUCT_DEF = new SpiceElementType("STRUCT_DEF");
@@ -193,6 +194,7 @@ public interface SpiceTypes {
   IElementType SHR_EQUAL = new SpiceTokenType("SHR_EQUAL");
   IElementType SIGNED = new SpiceTokenType("SIGNED");
   IElementType SIZEOF = new SpiceTokenType("SIZEOF");
+  IElementType STATIC_ASSERT = new SpiceTokenType("STATIC_ASSERT");
   IElementType STRING_LIT = new SpiceTokenType("STRING_LIT");
   IElementType STRUCT = new SpiceTokenType("STRUCT");
   IElementType SWITCH = new SpiceTokenType("SWITCH");
@@ -453,6 +455,9 @@ public interface SpiceTypes {
       }
       else if (type == SPECIFIER_LST) {
         return new SpiceSpecifierLstImpl(node);
+      }
+      else if (type == STATIC_ASSERT_STMT) {
+        return new SpiceStaticAssertStmtImpl(node);
       }
       else if (type == STMT) {
         return new SpiceStmtImpl(node);

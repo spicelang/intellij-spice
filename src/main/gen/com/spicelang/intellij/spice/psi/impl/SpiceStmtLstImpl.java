@@ -65,6 +65,12 @@ public class SpiceStmtLstImpl extends ASTWrapperPsiElement implements SpiceStmtL
 
   @Override
   @NotNull
+  public List<SpiceStaticAssertStmt> getStaticAssertStmtList() {
+    return PsiTreeUtil.getChildrenOfTypeAsList(this, SpiceStaticAssertStmt.class);
+  }
+
+  @Override
+  @NotNull
   public List<SpiceStmt> getStmtList() {
     return PsiTreeUtil.getChildrenOfTypeAsList(this, SpiceStmt.class);
   }
