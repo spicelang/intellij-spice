@@ -1,6 +1,9 @@
 # IntelliJ Spice Changelog
 
 ## [Unreleased]
+
+## [1.0.16]
+- Add support for rvalue references (`&&`)
 - Add support for `static_assert`, both at file level and inside function bodies
 - Connect to the language server of the Spice compiler (`spice lsp`) for diagnostics, completion, navigation, find usages, rename, documentation and file structure
 - Reformat Spice files with the formatter of the Spice compiler
@@ -12,6 +15,15 @@
 - Check the spelling of comments and strings
 - Do not highlight strings and char literals across line breaks, which Spice does not allow
 - Require IntelliJ Platform 2026.2 or later
+
+## [1.0.15]
+- Support IntelliJ 2026.3
+- Add support for unions
+- Add support for the unwrap operator `!`
+- Allow overloading the bitwise operators `&`, `|`, `^`, `~` and the relational operators `<`, `>`, `<=`, `>=`
+
+## [1.0.14]
+- Support IntelliJ 2026.2
 
 ## [1.0.13]
 - Add run configuration to compile and run a Spice program via the `spice` CLI
