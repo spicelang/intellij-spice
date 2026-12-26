@@ -16,6 +16,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The parsing test reads the standard library of the compiler
+      - name: Checkout Spice standard library
+        uses: actions/checkout@v7
+        with:
+          repository: spicelang/spice
+          path: spice
+          sparse-checkout: std
+
       - name: Setup Java
         uses: actions/setup-java@v6
         with:
@@ -27,3 +35,8 @@ jobs:
 
       - name: Gradle build
         run: ./gradlew buildPlugin
+
+      - name: Run tests
+        run: ./gradlew test
+        env:
+          SPICE_STD_DIR: ${{ github.workspace }}/spice/std

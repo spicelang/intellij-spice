@@ -35,14 +35,20 @@ public class SpiceSignatureImpl extends ASTWrapperPsiElement implements SpiceSig
 
   @Override
   @Nullable
+  public SpiceParamTypeLst getParamTypeLst() {
+    return findChildByClass(SpiceParamTypeLst.class);
+  }
+
+  @Override
+  @Nullable
   public SpiceSpecifierLst getSpecifierLst() {
     return findChildByClass(SpiceSpecifierLst.class);
   }
 
   @Override
-  @NotNull
-  public List<SpiceTypeLst> getTypeLstList() {
-    return PsiTreeUtil.getChildrenOfTypeAsList(this, SpiceTypeLst.class);
+  @Nullable
+  public SpiceTypeLst getTypeLst() {
+    return findChildByClass(SpiceTypeLst.class);
   }
 
 }

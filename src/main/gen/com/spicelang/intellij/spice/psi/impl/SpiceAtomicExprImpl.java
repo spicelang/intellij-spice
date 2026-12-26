@@ -34,12 +34,6 @@ public class SpiceAtomicExprImpl extends ASTWrapperPsiElement implements SpiceAt
   }
 
   @Override
-  @Nullable
-  public SpiceBuiltinCall getBuiltinCall() {
-    return findChildByClass(SpiceBuiltinCall.class);
-  }
-
-  @Override
   @NotNull
   public List<SpiceIdentifierExpr> getIdentifierExprList() {
     return PsiTreeUtil.getChildrenOfTypeAsList(this, SpiceIdentifierExpr.class);

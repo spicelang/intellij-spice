@@ -11,9 +11,12 @@ public interface SpiceSignature extends PsiElement {
   SpiceDataType getDataType();
 
   @Nullable
+  SpiceParamTypeLst getParamTypeLst();
+
+  @Nullable
   SpiceSpecifierLst getSpecifierLst();
 
-  @NotNull
-  List<SpiceTypeLst> getTypeLstList();
+  @Nullable
+  SpiceTypeLst getTypeLst();
 
 }

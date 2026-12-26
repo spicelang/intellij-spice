@@ -27,4 +27,10 @@ public class SpiceEnumItemImpl extends ASTWrapperPsiElement implements SpiceEnum
     else super.accept(visitor);
   }
 
+  @Override
+  @Nullable
+  public SpiceTernaryExpr getTernaryExpr() {
+    return findChildByClass(SpiceTernaryExpr.class);
+  }
+
 }

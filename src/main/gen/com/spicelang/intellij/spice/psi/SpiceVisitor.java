@@ -15,10 +15,6 @@ public class SpiceVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
-  public void visitAlignOfCall(@NotNull SpiceAlignOfCall o) {
-    visitPsiElement(o);
-  }
-
   public void visitAnonymousBlockStmt(@NotNull SpiceAnonymousBlockStmt o) {
     visitPsiElement(o);
   }
@@ -71,15 +67,7 @@ public class SpiceVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
-  public void visitBlockCom(@NotNull SpiceBlockCom o) {
-    visitPsiElement(o);
-  }
-
   public void visitBreakStmt(@NotNull SpiceBreakStmt o) {
-    visitPsiElement(o);
-  }
-
-  public void visitBuiltinCall(@NotNull SpiceBuiltinCall o) {
     visitPsiElement(o);
   }
 
@@ -120,10 +108,6 @@ public class SpiceVisitor extends PsiElementVisitor {
   }
 
   public void visitDoWhileLoop(@NotNull SpiceDoWhileLoop o) {
-    visitPsiElement(o);
-  }
-
-  public void visitDocCom(@NotNull SpiceDocCom o) {
     visitPsiElement(o);
   }
 
@@ -235,14 +219,6 @@ public class SpiceVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
-  public void visitLenCall(@NotNull SpiceLenCall o) {
-    visitPsiElement(o);
-  }
-
-  public void visitLineCom(@NotNull SpiceLineCom o) {
-    visitPsiElement(o);
-  }
-
   public void visitLogicalAndExpr(@NotNull SpiceLogicalAndExpr o) {
     visitPsiElement(o);
   }
@@ -267,11 +243,15 @@ public class SpiceVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
-  public void visitPanicCall(@NotNull SpicePanicCall o) {
+  public void visitParamLst(@NotNull SpiceParamLst o) {
     visitPsiElement(o);
   }
 
-  public void visitParamLst(@NotNull SpiceParamLst o) {
+  public void visitParamType(@NotNull SpiceParamType o) {
+    visitPsiElement(o);
+  }
+
+  public void visitParamTypeLst(@NotNull SpiceParamTypeLst o) {
     visitPsiElement(o);
   }
 
@@ -280,10 +260,6 @@ public class SpiceVisitor extends PsiElementVisitor {
   }
 
   public void visitPrefixUnaryExpr(@NotNull SpicePrefixUnaryExpr o) {
-    visitPsiElement(o);
-  }
-
-  public void visitPrintfCall(@NotNull SpicePrintfCall o) {
     visitPsiElement(o);
   }
 
@@ -304,10 +280,6 @@ public class SpiceVisitor extends PsiElementVisitor {
   }
 
   public void visitSignature(@NotNull SpiceSignature o) {
-    visitPsiElement(o);
-  }
-
-  public void visitSizeOfCall(@NotNull SpiceSizeOfCall o) {
     visitPsiElement(o);
   }
 
@@ -343,10 +315,6 @@ public class SpiceVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
-  public void visitSysCall(@NotNull SpiceSysCall o) {
-    visitPsiElement(o);
-  }
-
   public void visitTernaryExpr(@NotNull SpiceTernaryExpr o) {
     visitPsiElement(o);
   }
@@ -356,10 +324,6 @@ public class SpiceVisitor extends PsiElementVisitor {
   }
 
   public void visitTypeAltsLst(@NotNull SpiceTypeAltsLst o) {
-    visitPsiElement(o);
-  }
-
-  public void visitTypeIdCall(@NotNull SpiceTypeIdCall o) {
     visitPsiElement(o);
   }
 

@@ -7,10 +7,10 @@ import com.intellij.psi.PsiElement;
 
 public interface SpiceGlobalVarDef extends PsiElement {
 
+  @Nullable
+  SpiceAssignExpr getAssignExpr();
+
   @NotNull
   SpiceDataType getDataType();
-
-  @Nullable
-  SpiceValue getValue();
 
 }

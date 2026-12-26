@@ -29,8 +29,8 @@ public class SpiceTypeLstWithEllipsisImpl extends ASTWrapperPsiElement implement
 
   @Override
   @NotNull
-  public SpiceTypeLst getTypeLst() {
-    return findNotNullChildByClass(SpiceTypeLst.class);
+  public SpiceParamTypeLst getParamTypeLst() {
+    return findNotNullChildByClass(SpiceParamTypeLst.class);
   }
 
 }

@@ -7,4 +7,7 @@ import com.intellij.psi.PsiElement;
 
 public interface SpiceEnumItem extends PsiElement {
 
+  @Nullable
+  SpiceTernaryExpr getTernaryExpr();
+
 }
