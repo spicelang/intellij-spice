@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 - Add support for `static_assert`, both at file level and inside function bodies
-- Reformat Spice files with the formatter of the Spice compiler (`spice format`)
+- Connect to the language server of the Spice compiler (`spice lsp`) for diagnostics, completion, navigation, find usages, rename, documentation and file structure
+- Reformat Spice files with the formatter of the Spice compiler
 - Add the settings page "Settings | Languages & Frameworks | Spice" to configure the Spice compiler and the formatter
+- Fix the indentation of the first line of struct, interface, union and enum definitions
+- Require IntelliJ Platform 2026.2 or later
 
 ## [1.0.13]
 - Add run configuration to compile and run a Spice program via the `spice` CLI

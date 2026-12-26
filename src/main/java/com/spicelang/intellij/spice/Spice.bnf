@@ -130,7 +130,5 @@ assignOp ::= ASSIGN | PLUS_EQUAL | MINUS_EQUAL | MUL_EQUAL | DIV_EQUAL | REM_EQU
 overloadableOp ::= PLUS | MINUS | MUL | DIV | EQUAL | NOT_EQUAL | LESS | GREATER | LESS_EQUAL | GREATER_EQUAL | LESS LESS | GREATER GREATER | BITWISE_AND | BITWISE_OR | BITWISE_XOR | BITWISE_NOT | PLUS_EQUAL | MINUS_EQUAL | MUL_EQUAL | DIV_EQUAL | PLUS_PLUS | MINUS_MINUS | LBRACKET RBRACKET | ASSIGN
 
 identifierExpr ::= IDENTIFIER | TYPE_IDENTIFIER {
-    mixin="com.spicelang.intellij.spice.psi.impl.SpiceNamedElementImpl"
-    implements="com.spicelang.intellij.spice.psi.SpiceNamedElement"
-    methods=[getIdentifier getName setName getNameIdentifier]
+    methods=[getIdentifier]
 }

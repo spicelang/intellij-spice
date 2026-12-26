@@ -14,10 +14,11 @@
 
             <ul>
               <li>Customizable syntax highlighting</li>
-              <li>Auto-completion</li>
+              <li>Diagnostics, completion, navigation, find usages, rename and documentation</li>
               <li>Code formatting</li>
-              <li>Refactoring assistance</li>
+              <li>Running and debugging Spice programs</li>
             </ul>
+            Most of these features use the language server of the Spice compiler (<code>spice lsp</code>).
         ]]>
     </description>
     <change-notes>Initial release of the plugin.</change-notes>
@@ -25,6 +26,9 @@
     <depends>com.intellij.modules.platform</depends>
     <!-- Native (GDB) debugging support, available in IDEs that bundle the native debugger (e.g. CLion). -->
     <depends optional="true" config-file="spice-native-debug.xml">com.intellij.modules.nativeDebug</depends>
+
+    <!-- Language server support, available in IDEs that provide the Language Server Protocol API. -->
+    <depends optional="true" config-file="spice-lsp.xml">com.intellij.modules.lsp</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType
@@ -39,23 +43,12 @@
         <lang.syntaxHighlighterFactory
                 language="Spice"
                 implementationClass="com.spicelang.intellij.spice.SpiceSyntaxHighlighterFactory"/>
-        <colorSettingsPage
+        <colorSettings
+                displayName="Spice"
                 implementation="com.spicelang.intellij.spice.SpiceColorSettingsPage"/>
-        <completion.contributor
-                language="Spice"
-                implementationClass="com.spicelang.intellij.spice.SpiceCompletionContributor"/>
-        <psi.referenceContributor
-                language="Spice"
-                implementation="com.spicelang.intellij.spice.SpiceReferenceContributor"/>
-        <lang.refactoringSupport
-                language="Spice"
-                implementationClass="com.spicelang.intellij.spice.SpiceRefactoringSupportProvider"/>
         <lang.commenter
                 language="Spice"
                 implementationClass="com.spicelang.intellij.spice.SpiceCommenter"/>
-        <lang.psiStructureViewFactory
-                language="Spice"
-                implementationClass="com.spicelang.intellij.spice.SpiceStructureViewFactory"/>
         <lang.foldingBuilder
                 language="Spice"
                 implementationClass="com.spicelang.intellij.spice.SpiceFoldingBuilder"/>
@@ -65,11 +58,6 @@
         <lang.formatter
                 language="Spice"
                 implementationClass="com.spicelang.intellij.spice.SpiceFormattingModelBuilder"/>
-        <formattingService
-                implementation="com.spicelang.intellij.spice.formatter.SpiceFormattingService"/>
-        <notificationGroup
-                id="Spice Formatter"
-                displayType="BALLOON"/>
         <applicationConfigurable
                 parentId="language"
                 instance="com.spicelang.intellij.spice.settings.SpiceSettingsConfigurable"
@@ -79,8 +67,6 @@
                 implementation="com.spicelang.intellij.spice.SpiceEnterHandler"/>
         <gotoSymbolContributor
                 implementation="com.spicelang.intellij.spice.SpiceChooseByNameContributor"/>
-        <gotoDeclarationHandler
-                implementation="com.spicelang.intellij.spice.SpiceGotoDeclarationHandler"/>
         <configurationType
                 implementation="com.spicelang.intellij.spice.run.SpiceRunConfigurationType"/>
         <runConfigurationProducer

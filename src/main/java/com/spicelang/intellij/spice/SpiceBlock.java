@@ -43,8 +43,8 @@ public class SpiceBlock extends AbstractBlock {
         ASTNode parent = myNode.getTreeParent();
         IElementType parentType = parent != null ? parent.getElementType() : null;
         IElementType type = myNode.getElementType();
-        // Indent everything that lives directly inside a brace block, except the braces themselves.
-        if (isBlockBody(parentType) && type != SpiceTypes.LBRACE && type != SpiceTypes.RBRACE) {
+        // Indent everything between the braces of a block. What precedes the opening brace, like 'type Name struct', is not.
+        if (isBlockBody(parentType) && type != SpiceTypes.RBRACE && isAfterOpeningBrace(myNode)) {
             return Indent.getNormalIndent();
         }
         return Indent.getNoneIndent();
@@ -69,6 +69,13 @@ public class SpiceBlock extends AbstractBlock {
     @Override
     public boolean isLeaf() {
         return myNode.getFirstChildNode() == null;
+    }
+
+    private static boolean isAfterOpeningBrace(@NotNull ASTNode node) {
+        for (ASTNode sibling = node.getTreePrev(); sibling != null; sibling = sibling.getTreePrev()) {
+            if (sibling.getElementType() == SpiceTypes.LBRACE) return true;
+        }
+        return false;
     }
 
     private static boolean isBlockBody(@Nullable IElementType type) {

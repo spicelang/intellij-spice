@@ -1,0 +1,30 @@
+<!--
+  ~ Copyright (c) 2022-2026 ChilliBits. All rights reserved.
+  -->
+
+<!--
+  Optional module: only loaded, when the IDE provides the Language Server Protocol API.
+  It connects the IDE to the language server of the Spice compiler ('spice lsp').
+-->
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <platform.lsp.integrationProvider
+                implementation="com.spicelang.intellij.spice.lsp.SpiceLspIntegrationProvider"/>
+        <gotoDeclarationHandler
+                implementation="com.spicelang.intellij.spice.lsp.SpiceLspGotoDeclarationHandler"/>
+        <targetElementEvaluator
+                language="Spice"
+                implementationClass="com.spicelang.intellij.spice.lsp.SpiceTargetElementEvaluator"/>
+        <lang.findUsagesProvider
+                language="Spice"
+                implementationClass="com.spicelang.intellij.spice.lsp.SpiceFindUsagesProvider"/>
+        <referencesSearch
+                implementation="com.spicelang.intellij.spice.lsp.SpiceLspReferencesSearch"/>
+    </extensions>
+
+    <applicationListeners>
+        <listener
+                class="com.spicelang.intellij.spice.lsp.SpiceLspRestarter"
+                topic="com.spicelang.intellij.spice.settings.SpiceSettingsListener"/>
+    </applicationListeners>
+</idea-plugin>

@@ -25,8 +25,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Collects the named, top-level (and member) declarations of Spice files. Shared by the
- * go-to-symbol contributor and the go-to-declaration handler.
+ * Collects the named, top-level (and member) declarations of Spice files for the go-to-symbol
+ * contributor. The language server cannot search the symbols of a workspace.
  */
 public final class SpiceSymbolUtil {
 
@@ -55,13 +55,6 @@ public final class SpiceSymbolUtil {
             PsiFile psiFile = PsiManager.getInstance(project).findFile(virtualFile);
             if (psiFile instanceof SpiceFile) collectSymbols((SpiceFile) psiFile, result);
         }
-        return result;
-    }
-
-    /** Collects symbols from a single file directly, without relying on the (possibly cold) file index. */
-    public static @NotNull List<Symbol> findSymbols(@NotNull PsiFile file) {
-        List<Symbol> result = new ArrayList<>();
-        if (file instanceof SpiceFile) collectSymbols((SpiceFile) file, result);
         return result;
     }
 

@@ -68,7 +68,7 @@ public final class SpiceSettings implements PersistentStateComponent<SpiceSettin
     }
 
     /**
-     * Whether "Reformat Code" formats Spice files with 'spice format' instead of the built-in indentation formatter.
+     * Whether "Reformat Code" formats Spice files with the language server instead of the built-in indentation formatter.
      */
     public boolean isUseSpiceFormatter() {
         return state.useSpiceFormatter;
