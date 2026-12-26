@@ -28,8 +28,8 @@ DOUBLE_LIT = [0-9]*[.][0-9]+([eE][+-]?[0-9]+)?
 INT_LIT = {NUM_LIT}
 SHORT_LIT = {NUM_LIT}s
 LONG_LIT = {NUM_LIT}l
-CHAR_LIT = '(\\.|[^'\\])*'
-STRING_LIT = \"(\\.|[^\"\\])*\"
+CHAR_LIT = '(\\.|[^'\\\r\n])*'
+STRING_LIT = \"(\\.|[^\"\\\r\n])*\"
 IDENTIFIER = [a-z_][a-zA-Z0-9_]*
 TYPE_IDENTIFIER = [A-Z][a-zA-Z0-9_]*
 

@@ -15,8 +15,8 @@
             <ul>
               <li>Customizable syntax highlighting</li>
               <li>Diagnostics, completion, navigation, find usages, rename and documentation</li>
-              <li>Code formatting</li>
-              <li>Running and debugging Spice programs</li>
+              <li>Code formatting, auto-closing quotes and spell checking</li>
+              <li>Running and debugging Spice programs, with links to the errors of the compiler</li>
             </ul>
             Most of these features use the language server of the Spice compiler (<code>spice lsp</code>).
         ]]>
@@ -29,6 +29,9 @@
 
     <!-- Language server support, available in IDEs that provide the Language Server Protocol API. -->
     <depends optional="true" config-file="spice-lsp.xml">com.intellij.modules.lsp</depends>
+
+    <!-- Spell checking of comments and strings -->
+    <depends optional="true" config-file="spice-spellchecker.xml">com.intellij.modules.spellchecker</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType
@@ -55,6 +58,9 @@
         <lang.braceMatcher
                 language="Spice"
                 implementationClass="com.spicelang.intellij.spice.SpiceBraceMatcher"/>
+        <lang.quoteHandler
+                language="Spice"
+                implementationClass="com.spicelang.intellij.spice.SpiceQuoteHandler"/>
         <lang.formatter
                 language="Spice"
                 implementationClass="com.spicelang.intellij.spice.SpiceFormattingModelBuilder"/>

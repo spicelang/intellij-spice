@@ -33,6 +33,10 @@ dependencies {
             }
             else -> throw IllegalArgumentException("Unknown IDE type: $platformType, supported types: IU, IC, CL")
         }
+        // Spell checking of comments and strings
+        bundledModule("intellij.spellchecker")
+        // Contains the spell checking inspection
+        testBundledPlugin("tanvd.grazi")
         testFramework(TestFrameworkType.Platform)
     }
 
@@ -59,8 +63,6 @@ repositories {
 
 // Configure Gradle IntelliJ Plugin - read more: https://github.com/JetBrains/gradle-intellij-plugin
 intellijPlatform {
-    val platformType = properties("platformType")
-
     // Skip the searchable options index. Switching it off here, instead of on the task, also skips the tasks, that pack the
     // index into the jar. They would fail on the missing index, as soon as plugin.xml declares a settings page.
     buildSearchableOptions = false
@@ -77,14 +79,8 @@ intellijPlatform {
     }
 
     pluginConfiguration {
-        val platformVersion = when (platformType) {
-            "IU", "IC" -> properties("ideaVersion")
-            "CL"       -> properties("clionVersion")
-            else       -> throw IllegalArgumentException("Unknown IDE type: $platformType, supported types: IU, IC, CL")
-        }
-
         name.set(properties("pluginName"))
-        version = platformVersion
+        version = properties("pluginVersion")
     }
 }
 
