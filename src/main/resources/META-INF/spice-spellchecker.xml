@@ -1,0 +1,11 @@
+<!--
+  ~ Copyright (c) 2022-2026 ChilliBits. All rights reserved.
+  -->
+
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <spellchecker.support
+                language="Spice"
+                implementationClass="com.spicelang.intellij.spice.SpiceSpellcheckingStrategy"/>
+    </extensions>
+</idea-plugin>

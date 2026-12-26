@@ -93,7 +93,7 @@ public class SpiceRunConfiguration extends RunConfigurationBase<SpiceRunConfigur
     @Nullable
     @Override
     public RunProfileState getState(@NotNull Executor executor, @NotNull ExecutionEnvironment environment) {
-        return new CommandLineState(environment) {
+        CommandLineState state = new CommandLineState(environment) {
             @NotNull
             @Override
             protected ProcessHandler startProcess() throws ExecutionException {
@@ -124,5 +124,9 @@ public class SpiceRunConfiguration extends RunConfigurationBase<SpiceRunConfigur
                 return processHandler;
             }
         };
+        String sourceFilePath = getSourceFilePath();
+        File sourceDirectory = StringUtil.isEmptyOrSpaces(sourceFilePath) ? null : new File(sourceFilePath).getParentFile();
+        state.addConsoleFilters(new SpiceCompilerOutputFilter(getProject(), sourceDirectory));
+        return state;
     }
 }

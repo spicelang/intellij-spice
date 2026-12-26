@@ -7,6 +7,10 @@
 - Add the settings page "Settings | Languages & Frameworks | Spice" to configure the Spice compiler and the formatter
 - Fix the indentation of the first line of struct, interface, union and enum definitions
 - Fix syntax errors, that were reported for valid code, e.g. doc comments in type bodies, constant expressions of global variables, variables named like builtin functions, parameter names in signatures and overloads of the shift operators
+- Insert the closing quote of strings and char literals automatically
+- Open the location of compiler errors and warnings by clicking them in the output of a run or a build
+- Check the spelling of comments and strings
+- Do not highlight strings and char literals across line breaks, which Spice does not allow
 - Require IntelliJ Platform 2026.2 or later
 
 ## [1.0.13]

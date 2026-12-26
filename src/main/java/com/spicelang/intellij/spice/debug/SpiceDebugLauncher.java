@@ -7,11 +7,17 @@ package com.spicelang.intellij.spice.debug;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.configurations.CommandLineState;
 import com.intellij.execution.configurations.GeneralCommandLine;
+import com.intellij.execution.executors.DefaultRunExecutor;
+import com.intellij.execution.filters.TextConsoleBuilderFactory;
 import com.intellij.execution.process.CapturingProcessHandler;
 import com.intellij.execution.process.OSProcessHandler;
 import com.intellij.execution.process.ProcessHandler;
 import com.intellij.execution.process.ProcessOutput;
 import com.intellij.execution.process.ProcessTerminatedListener;
+import com.intellij.execution.ui.ConsoleView;
+import com.intellij.execution.ui.ConsoleViewContentType;
+import com.intellij.execution.ui.RunContentDescriptor;
+import com.intellij.execution.ui.RunContentManager;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.project.Project;
@@ -25,6 +31,7 @@ import com.jetbrains.cidr.execution.RunParameters;
 import com.jetbrains.cidr.execution.TrivialInstaller;
 import com.jetbrains.cidr.execution.TrivialRunParameters;
 import com.jetbrains.cidr.execution.debugger.CidrLocalDebugProcess;
+import com.spicelang.intellij.spice.run.SpiceCompilerOutputFilter;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -38,6 +45,7 @@ import java.nio.charset.StandardCharsets;
 public class SpiceDebugLauncher extends CidrLauncher {
 
     private static final long BUILD_TIMEOUT_MS = 600_000L;
+    private static final String BUILD_CONSOLE_TITLE = "Spice Build";
 
     private final SpiceDebugRunConfiguration configuration;
 
@@ -112,13 +120,29 @@ public class SpiceDebugLauncher extends CidrLauncher {
             throw new ExecutionException("Timed out while building the Spice program with '" + compiler + " build'");
         }
         if (output.getExitCode() != 0) {
-            throw new ExecutionException("Building the Spice program failed (exit code " + output.getExitCode() + "):\n"
-                    + output.getStdout() + output.getStderr());
+            // The message of the exception cannot contain links, so the output goes into a console
+            showBuildOutput(output.getStdout() + output.getStderr(), workingDirectory);
+            throw new ExecutionException("Building the Spice program failed (exit code " + output.getExitCode()
+                    + "). See '" + BUILD_CONSOLE_TITLE + "' for the errors.");
         }
         if (!executable.isFile()) {
             throw new ExecutionException("The Spice build did not produce an executable at " + executable.getAbsolutePath());
         }
         return executable;
+    }
+
+    private void showBuildOutput(@NotNull String output, File sourceDirectory) {
+        ApplicationManager.getApplication().invokeLater(() -> {
+            ConsoleView console = TextConsoleBuilderFactory.getInstance().createBuilder(getProject())
+                    .filters(new SpiceCompilerOutputFilter(getProject(), sourceDirectory))
+                    .getConsole();
+            // Drop the color codes of the warnings
+            console.print(output.replaceAll("\u001B\\[[0-9;]*m", ""), ConsoleViewContentType.NORMAL_OUTPUT);
+            RunContentDescriptor descriptor =
+                    new RunContentDescriptor(console, null, console.getComponent(), BUILD_CONSOLE_TITLE);
+            RunContentManager.getInstance(getProject())
+                    .showRunContent(DefaultRunExecutor.getRunExecutorInstance(), descriptor);
+        }, ModalityState.any());
     }
 
     @NotNull
