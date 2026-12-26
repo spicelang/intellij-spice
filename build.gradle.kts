@@ -65,6 +65,17 @@ intellijPlatform {
     // index into the jar. They would fail on the missing index, as soon as plugin.xml declares a settings page.
     buildSearchableOptions = false
 
+    // Both are only needed to release. The release workflow takes the values from the secrets of the repository
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
+
     pluginConfiguration {
         val platformVersion = when (platformType) {
             "IU", "IC" -> properties("ideaVersion")

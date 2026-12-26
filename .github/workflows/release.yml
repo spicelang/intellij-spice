@@ -1,0 +1,87 @@
+# Releases a version, when its tag (1.2.3 or v1.2.3) is pushed
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+# One release at a time, and never cancel one, that is under way
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # To see, whether the tagged commit is on main
+          fetch-depth: 0
+
+      - name: Check the tag
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tag $GITHUB_REF_NAME is not on main"
+            exit 1
+          fi
+          if [ "$(sed -n 's/^pluginVersion *= *//p' gradle.properties | tr -d '[:space:]')" != "$version" ]; then
+            echo "::error::pluginVersion in gradle.properties is not $version"
+            exit 1
+          fi
+          # patchChangelog puts the date behind the version
+          if ! grep -qE "^## \[${version//./\\.}\]( - .*)?$" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # The parsing test reads the standard library of the compiler
+      - name: Checkout Spice standard library
+        uses: actions/checkout@v7
+        with:
+          repository: spicelang/spice
+          path: spice
+          sparse-checkout: std
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 26
+
+      - name: Test and build
+        run: ./gradlew test buildPlugin
+        env:
+          SPICE_STD_DIR: ${{ github.workspace }}/spice/std
+
+      # Signs the plugin before, if the certificate is configured
+      - name: Publish to the JetBrains Marketplace
+        run: |
+          if [ -z "$PUBLISH_TOKEN" ]; then
+            echo "::error::The secret PUBLISH_TOKEN is not set"
+            exit 1
+          fi
+          ./gradlew publishPlugin
+        env:
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+
+      - name: Create the GitHub release
+        run: |
+          ./gradlew -q --no-configuration-cache getChangelog --project-version="$VERSION" --no-header > "$RUNNER_TEMP/notes.md"
+          # The signed archive replaces the unsigned one
+          archive=$(ls build/distributions/*-signed.zip 2> /dev/null || ls build/distributions/*.zip)
+          gh release create "$GITHUB_REF_NAME" "$archive" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
