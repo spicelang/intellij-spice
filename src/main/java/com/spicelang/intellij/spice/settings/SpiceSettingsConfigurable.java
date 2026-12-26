@@ -4,6 +4,7 @@
 
 package com.spicelang.intellij.spice.settings;
 
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.options.Configurable;
 import com.intellij.openapi.ui.TextFieldWithBrowseButton;
@@ -35,13 +36,13 @@ public class SpiceSettingsConfigurable implements Configurable {
         compilerPathField.addBrowseFolderListener(null, FileChooserDescriptorFactory
                 .createSingleFileNoJarsDescriptor()
                 .withTitle("Select Spice Compiler"));
-        useSpiceFormatterCheckBox = new JBCheckBox("Use 'spice format' to reformat Spice files");
+        useSpiceFormatterCheckBox = new JBCheckBox("Use the Spice formatter to reformat Spice files");
 
         return FormBuilder.createFormBuilder()
                 .addLabeledComponent("Spice compiler:", compilerPathField)
                 .addTooltip("Leave empty to use '" + SpiceSettings.DEFAULT_COMPILER + "' from the PATH")
                 .addComponent(useSpiceFormatterCheckBox)
-                .addTooltip("Requires a Spice compiler, that provides the 'format' subcommand")
+                .addTooltip("Requires a Spice compiler, that provides the 'lsp' subcommand")
                 .addComponentFillVertically(new JPanel(), 0)
                 .getPanel();
     }
@@ -56,8 +57,12 @@ public class SpiceSettingsConfigurable implements Configurable {
     @Override
     public void apply() {
         SpiceSettings settings = SpiceSettings.getInstance();
+        String previousCompiler = settings.getCompilerToRun();
         settings.setCompilerPath(compilerPathField.getText());
         settings.setUseSpiceFormatter(useSpiceFormatterCheckBox.isSelected());
+        if (!previousCompiler.equals(settings.getCompilerToRun())) {
+            ApplicationManager.getApplication().getMessageBus().syncPublisher(SpiceSettingsListener.TOPIC).compilerChanged();
+        }
     }
 
     @Override

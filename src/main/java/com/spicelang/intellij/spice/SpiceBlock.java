@@ -23,17 +23,27 @@ import java.util.List;
 
 public class SpiceBlock extends AbstractBlock {
 
+    // Whether an opening brace precedes the node within its parent
+    private final boolean afterOpeningBrace;
+
     protected SpiceBlock(@NotNull ASTNode node, @Nullable Wrap wrap, @Nullable Alignment alignment) {
+        this(node, wrap, alignment, false);
+    }
+
+    private SpiceBlock(@NotNull ASTNode node, @Nullable Wrap wrap, @Nullable Alignment alignment, boolean afterOpeningBrace) {
         super(node, wrap, alignment);
+        this.afterOpeningBrace = afterOpeningBrace;
     }
 
     @Override
     protected List<Block> buildChildren() {
         List<Block> blocks = new ArrayList<>();
+        boolean braceSeen = false;
         for (ASTNode child = myNode.getFirstChildNode(); child != null; child = child.getTreeNext()) {
             if (child.getElementType() == TokenType.WHITE_SPACE) continue;
             if (child.getText().isBlank()) continue;
-            blocks.add(new SpiceBlock(child, null, null));
+            blocks.add(new SpiceBlock(child, null, null, braceSeen));
+            braceSeen |= child.getElementType() == SpiceTypes.LBRACE;
         }
         return blocks;
     }
@@ -43,8 +53,8 @@ public class SpiceBlock extends AbstractBlock {
         ASTNode parent = myNode.getTreeParent();
         IElementType parentType = parent != null ? parent.getElementType() : null;
         IElementType type = myNode.getElementType();
-        // Indent everything that lives directly inside a brace block, except the braces themselves.
-        if (isBlockBody(parentType) && type != SpiceTypes.LBRACE && type != SpiceTypes.RBRACE) {
+        // Indent everything between the braces of a block. What precedes the opening brace, like 'type Name struct', is not.
+        if (isBlockBody(parentType) && type != SpiceTypes.RBRACE && afterOpeningBrace) {
             return Indent.getNormalIndent();
         }
         return Indent.getNoneIndent();
