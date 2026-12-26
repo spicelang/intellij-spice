@@ -7,10 +7,13 @@ import com.intellij.psi.PsiElement;
 
 public interface SpiceField extends PsiElement {
 
-  @Nullable
-  SpiceAssignExpr getAssignExpr();
-
   @NotNull
   SpiceDataType getDataType();
+
+  @Nullable
+  SpiceTernaryExpr getTernaryExpr();
+
+  @Nullable
+  SpiceTopLevelDefAttr getTopLevelDefAttr();
 
 }

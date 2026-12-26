@@ -10,17 +10,10 @@ public interface SpiceAtomicExpr extends PsiElement {
   @Nullable
   SpiceAssignExpr getAssignExpr();
 
-  @Nullable
-  SpiceBuiltinCall getBuiltinCall();
-
   @NotNull
   List<SpiceIdentifierExpr> getIdentifierExprList();
 
   @Nullable
   SpiceValue getValue();
-
-  //WARNING: getIdentifier(...) is skipped
-  //matching getIdentifier(SpiceAtomicExpr, ...)
-  //methods are not found in SpicePsiImplUtil
 
 }

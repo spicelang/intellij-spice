@@ -8,6 +8,6 @@ import com.intellij.psi.PsiElement;
 public interface SpiceTypeLstWithEllipsis extends PsiElement {
 
   @NotNull
-  SpiceTypeLst getTypeLst();
+  SpiceParamTypeLst getParamTypeLst();
 
 }

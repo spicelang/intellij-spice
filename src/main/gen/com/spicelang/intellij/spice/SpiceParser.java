@@ -100,54 +100,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // ALIGNOF (LPAREN assignExpr RPAREN | LESS dataType GREATER LPAREN RPAREN)
-  public static boolean alignOfCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "alignOfCall")) return false;
-    if (!nextTokenIs(b, ALIGNOF)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, ALIGNOF);
-    r = r && alignOfCall_1(b, l + 1);
-    exit_section_(b, m, ALIGN_OF_CALL, r);
-    return r;
-  }
-
-  // LPAREN assignExpr RPAREN | LESS dataType GREATER LPAREN RPAREN
-  private static boolean alignOfCall_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "alignOfCall_1")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = alignOfCall_1_0(b, l + 1);
-    if (!r) r = alignOfCall_1_1(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LPAREN assignExpr RPAREN
-  private static boolean alignOfCall_1_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "alignOfCall_1_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LPAREN);
-    r = r && assignExpr(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LESS dataType GREATER LPAREN RPAREN
-  private static boolean alignOfCall_1_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "alignOfCall_1_1")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LESS);
-    r = r && dataType(b, l + 1);
-    r = r && consumeTokens(b, 0, GREATER, LPAREN, RPAREN);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  /* ********************************************************** */
   // stmtLst
   public static boolean anonymousBlockStmt(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "anonymousBlockStmt")) return false;
@@ -274,15 +226,14 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // value | (identifierExpr SCOPE_ACCESS)* identifierExpr | builtinCall | LPAREN assignExpr RPAREN
+  // value | (identifierExpr SCOPE_ACCESS)* identifierExpr | LPAREN assignExpr RPAREN
   public static boolean atomicExpr(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "atomicExpr")) return false;
     boolean r;
     Marker m = enter_section_(b, l, _NONE_, ATOMIC_EXPR, "<atomic expr>");
     r = value(b, l + 1);
     if (!r) r = atomicExpr_1(b, l + 1);
-    if (!r) r = builtinCall(b, l + 1);
-    if (!r) r = atomicExpr_3(b, l + 1);
+    if (!r) r = atomicExpr_2(b, l + 1);
     exit_section_(b, l, m, r, false, null);
     return r;
   }
@@ -321,8 +272,8 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   // LPAREN assignExpr RPAREN
-  private static boolean atomicExpr_3(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "atomicExpr_3")) return false;
+  private static boolean atomicExpr_2(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "atomicExpr_2")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, LPAREN);
@@ -544,18 +495,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // BLOCK_COMMENT
-  public static boolean blockCom(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "blockCom")) return false;
-    if (!nextTokenIs(b, BLOCK_COMMENT)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, BLOCK_COMMENT);
-    exit_section_(b, m, BLOCK_COM, r);
-    return r;
-  }
-
-  /* ********************************************************** */
   // BREAK INT_LIT?
   public static boolean breakStmt(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "breakStmt")) return false;
@@ -573,23 +512,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     if (!recursion_guard_(b, l, "breakStmt_1")) return false;
     consumeToken(b, INT_LIT);
     return true;
-  }
-
-  /* ********************************************************** */
-  // printfCall | sizeOfCall | alignOfCall | typeIdCall | lenCall | panicCall | sysCall
-  public static boolean builtinCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "builtinCall")) return false;
-    boolean r;
-    Marker m = enter_section_(b, l, _NONE_, BUILTIN_CALL, "<builtin call>");
-    r = printfCall(b, l + 1);
-    if (!r) r = sizeOfCall(b, l + 1);
-    if (!r) r = alignOfCall(b, l + 1);
-    if (!r) r = typeIdCall(b, l + 1);
-    if (!r) r = lenCall(b, l + 1);
-    if (!r) r = panicCall(b, l + 1);
-    if (!r) r = sysCall(b, l + 1);
-    exit_section_(b, l, m, r, false, null);
-    return r;
   }
 
   /* ********************************************************** */
@@ -943,18 +865,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // DOC_COMMENT
-  public static boolean docCom(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "docCom")) return false;
-    if (!nextTokenIs(b, DOC_COMMENT)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, DOC_COMMENT);
-    exit_section_(b, m, DOC_COM, r);
-    return r;
-  }
-
-  /* ********************************************************** */
   // ELSE ifStmt | ELSE stmtLst
   public static boolean elseStmt(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "elseStmt")) return false;
@@ -1011,7 +921,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // TYPE_IDENTIFIER (ASSIGN INT_LIT)?
+  // TYPE_IDENTIFIER (ASSIGN ternaryExpr)?
   public static boolean enumItem(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "enumItem")) return false;
     if (!nextTokenIs(b, TYPE_IDENTIFIER)) return false;
@@ -1023,19 +933,20 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  // (ASSIGN INT_LIT)?
+  // (ASSIGN ternaryExpr)?
   private static boolean enumItem_1(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "enumItem_1")) return false;
     enumItem_1_0(b, l + 1);
     return true;
   }
 
-  // ASSIGN INT_LIT
+  // ASSIGN ternaryExpr
   private static boolean enumItem_1_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "enumItem_1_0")) return false;
     boolean r;
     Marker m = enter_section_(b);
-    r = consumeTokens(b, 0, ASSIGN, INT_LIT);
+    r = consumeToken(b, ASSIGN);
+    r = r && ternaryExpr(b, l + 1);
     exit_section_(b, m, null, r);
     return r;
   }
@@ -1202,32 +1113,40 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // dataType IDENTIFIER (ASSIGN assignExpr)?
+  // topLevelDefAttr? dataType IDENTIFIER (ASSIGN ternaryExpr)?
   public static boolean field(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "field")) return false;
     boolean r;
     Marker m = enter_section_(b, l, _NONE_, FIELD, "<field>");
-    r = dataType(b, l + 1);
+    r = field_0(b, l + 1);
+    r = r && dataType(b, l + 1);
     r = r && consumeToken(b, IDENTIFIER);
-    r = r && field_2(b, l + 1);
+    r = r && field_3(b, l + 1);
     exit_section_(b, l, m, r, false, null);
     return r;
   }
 
-  // (ASSIGN assignExpr)?
-  private static boolean field_2(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "field_2")) return false;
-    field_2_0(b, l + 1);
+  // topLevelDefAttr?
+  private static boolean field_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "field_0")) return false;
+    topLevelDefAttr(b, l + 1);
     return true;
   }
 
-  // ASSIGN assignExpr
-  private static boolean field_2_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "field_2_0")) return false;
+  // (ASSIGN ternaryExpr)?
+  private static boolean field_3(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "field_3")) return false;
+    field_3_0(b, l + 1);
+    return true;
+  }
+
+  // ASSIGN ternaryExpr
+  private static boolean field_3_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "field_3_0")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, ASSIGN);
-    r = r && assignExpr(b, l + 1);
+    r = r && ternaryExpr(b, l + 1);
     exit_section_(b, m, null, r);
     return r;
   }
@@ -1611,7 +1530,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // dataType TYPE_IDENTIFIER (ASSIGN MINUS? value)? SEMICOLON
+  // dataType TYPE_IDENTIFIER (ASSIGN assignExpr)? SEMICOLON
   public static boolean globalVarDef(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "globalVarDef")) return false;
     boolean r;
@@ -1624,30 +1543,22 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  // (ASSIGN MINUS? value)?
+  // (ASSIGN assignExpr)?
   private static boolean globalVarDef_2(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "globalVarDef_2")) return false;
     globalVarDef_2_0(b, l + 1);
     return true;
   }
 
-  // ASSIGN MINUS? value
+  // ASSIGN assignExpr
   private static boolean globalVarDef_2_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "globalVarDef_2_0")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, ASSIGN);
-    r = r && globalVarDef_2_0_1(b, l + 1);
-    r = r && value(b, l + 1);
+    r = r && assignExpr(b, l + 1);
     exit_section_(b, m, null, r);
     return r;
-  }
-
-  // MINUS?
-  private static boolean globalVarDef_2_0_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "globalVarDef_2_0_1")) return false;
-    consumeToken(b, MINUS);
-    return true;
   }
 
   /* ********************************************************** */
@@ -1876,32 +1787,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // LEN LPAREN assignExpr RPAREN
-  public static boolean lenCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "lenCall")) return false;
-    if (!nextTokenIs(b, LEN)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeTokens(b, 0, LEN, LPAREN);
-    r = r && assignExpr(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, LEN_CALL, r);
-    return r;
-  }
-
-  /* ********************************************************** */
-  // LINE_COMMENT
-  public static boolean lineCom(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "lineCom")) return false;
-    if (!nextTokenIs(b, LINE_COMMENT)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LINE_COMMENT);
-    exit_section_(b, m, LINE_COM, r);
-    return r;
-  }
-
-  /* ********************************************************** */
   // bitwiseOrExpr (LOGICAL_AND bitwiseOrExpr)*
   public static boolean logicalAndExpr(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "logicalAndExpr")) return false;
@@ -2058,7 +1943,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // PLUS | MINUS | MUL | DIV | EQUAL | NOT_EQUAL | LESS | GREATER | LESS_EQUAL | GREATER_EQUAL | LESS LESS | GREATER GREATER | BITWISE_AND | BITWISE_OR | BITWISE_XOR | BITWISE_NOT | PLUS_EQUAL | MINUS_EQUAL | MUL_EQUAL | DIV_EQUAL | PLUS_PLUS | MINUS_MINUS | LBRACKET RBRACKET | ASSIGN
+  // PLUS | MINUS | MUL | DIV | EQUAL | NOT_EQUAL | LESS LESS &(LPAREN | LESS) | GREATER GREATER | LESS | GREATER | LESS_EQUAL | GREATER_EQUAL | BITWISE_AND | BITWISE_OR | BITWISE_XOR | BITWISE_NOT | PLUS_EQUAL | MINUS_EQUAL | MUL_EQUAL | DIV_EQUAL | PLUS_PLUS | MINUS_MINUS | LBRACKET RBRACKET | ASSIGN
   public static boolean overloadableOp(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "overloadableOp")) return false;
     boolean r;
@@ -2069,12 +1954,12 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     if (!r) r = consumeToken(b, DIV);
     if (!r) r = consumeToken(b, EQUAL);
     if (!r) r = consumeToken(b, NOT_EQUAL);
+    if (!r) r = overloadableOp_6(b, l + 1);
+    if (!r) r = parseTokens(b, 0, GREATER, GREATER);
     if (!r) r = consumeToken(b, LESS);
     if (!r) r = consumeToken(b, GREATER);
     if (!r) r = consumeToken(b, LESS_EQUAL);
     if (!r) r = consumeToken(b, GREATER_EQUAL);
-    if (!r) r = parseTokens(b, 0, LESS, LESS);
-    if (!r) r = parseTokens(b, 0, GREATER, GREATER);
     if (!r) r = consumeToken(b, BITWISE_AND);
     if (!r) r = consumeToken(b, BITWISE_OR);
     if (!r) r = consumeToken(b, BITWISE_XOR);
@@ -2091,17 +1976,33 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  /* ********************************************************** */
-  // PANIC LPAREN assignExpr RPAREN
-  public static boolean panicCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "panicCall")) return false;
-    if (!nextTokenIs(b, PANIC)) return false;
+  // LESS LESS &(LPAREN | LESS)
+  private static boolean overloadableOp_6(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "overloadableOp_6")) return false;
     boolean r;
     Marker m = enter_section_(b);
-    r = consumeTokens(b, 0, PANIC, LPAREN);
-    r = r && assignExpr(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, PANIC_CALL, r);
+    r = consumeTokens(b, 0, LESS, LESS);
+    r = r && overloadableOp_6_2(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  // &(LPAREN | LESS)
+  private static boolean overloadableOp_6_2(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "overloadableOp_6_2")) return false;
+    boolean r;
+    Marker m = enter_section_(b, l, _AND_);
+    r = overloadableOp_6_2_0(b, l + 1);
+    exit_section_(b, l, m, r, false, null);
+    return r;
+  }
+
+  // LPAREN | LESS
+  private static boolean overloadableOp_6_2_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "overloadableOp_6_2_0")) return false;
+    boolean r;
+    r = consumeToken(b, LPAREN);
+    if (!r) r = consumeToken(b, LESS);
     return r;
   }
 
@@ -2140,7 +2041,79 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // atomicExpr (LBRACKET assignExpr RBRACKET | DOT postfixUnaryExpr | PLUS_PLUS | MINUS_MINUS | SCOPE_ACCESS postfixUnaryExpr | NOT)*
+  // dataType IDENTIFIER? (ASSIGN ternaryExpr)?
+  public static boolean paramType(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramType")) return false;
+    boolean r;
+    Marker m = enter_section_(b, l, _NONE_, PARAM_TYPE, "<param type>");
+    r = dataType(b, l + 1);
+    r = r && paramType_1(b, l + 1);
+    r = r && paramType_2(b, l + 1);
+    exit_section_(b, l, m, r, false, null);
+    return r;
+  }
+
+  // IDENTIFIER?
+  private static boolean paramType_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramType_1")) return false;
+    consumeToken(b, IDENTIFIER);
+    return true;
+  }
+
+  // (ASSIGN ternaryExpr)?
+  private static boolean paramType_2(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramType_2")) return false;
+    paramType_2_0(b, l + 1);
+    return true;
+  }
+
+  // ASSIGN ternaryExpr
+  private static boolean paramType_2_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramType_2_0")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, ASSIGN);
+    r = r && ternaryExpr(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // paramType (COMMA paramType)*
+  public static boolean paramTypeLst(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramTypeLst")) return false;
+    boolean r;
+    Marker m = enter_section_(b, l, _NONE_, PARAM_TYPE_LST, "<param type lst>");
+    r = paramType(b, l + 1);
+    r = r && paramTypeLst_1(b, l + 1);
+    exit_section_(b, l, m, r, false, null);
+    return r;
+  }
+
+  // (COMMA paramType)*
+  private static boolean paramTypeLst_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramTypeLst_1")) return false;
+    while (true) {
+      int c = current_position_(b);
+      if (!paramTypeLst_1_0(b, l + 1)) break;
+      if (!empty_element_parsed_guard_(b, "paramTypeLst_1", c)) break;
+    }
+    return true;
+  }
+
+  // COMMA paramType
+  private static boolean paramTypeLst_1_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "paramTypeLst_1_0")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, COMMA);
+    r = r && paramType(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // atomicExpr (LBRACKET assignExpr RBRACKET | LPAREN argLst? RPAREN | DOT postfixUnaryExpr | PLUS_PLUS | MINUS_MINUS | SCOPE_ACCESS postfixUnaryExpr | NOT)*
   public static boolean postfixUnaryExpr(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "postfixUnaryExpr")) return false;
     boolean r;
@@ -2151,7 +2124,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  // (LBRACKET assignExpr RBRACKET | DOT postfixUnaryExpr | PLUS_PLUS | MINUS_MINUS | SCOPE_ACCESS postfixUnaryExpr | NOT)*
+  // (LBRACKET assignExpr RBRACKET | LPAREN argLst? RPAREN | DOT postfixUnaryExpr | PLUS_PLUS | MINUS_MINUS | SCOPE_ACCESS postfixUnaryExpr | NOT)*
   private static boolean postfixUnaryExpr_1(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "postfixUnaryExpr_1")) return false;
     while (true) {
@@ -2162,16 +2135,17 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // LBRACKET assignExpr RBRACKET | DOT postfixUnaryExpr | PLUS_PLUS | MINUS_MINUS | SCOPE_ACCESS postfixUnaryExpr | NOT
+  // LBRACKET assignExpr RBRACKET | LPAREN argLst? RPAREN | DOT postfixUnaryExpr | PLUS_PLUS | MINUS_MINUS | SCOPE_ACCESS postfixUnaryExpr | NOT
   private static boolean postfixUnaryExpr_1_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "postfixUnaryExpr_1_0")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = postfixUnaryExpr_1_0_0(b, l + 1);
     if (!r) r = postfixUnaryExpr_1_0_1(b, l + 1);
+    if (!r) r = postfixUnaryExpr_1_0_2(b, l + 1);
     if (!r) r = consumeToken(b, PLUS_PLUS);
     if (!r) r = consumeToken(b, MINUS_MINUS);
-    if (!r) r = postfixUnaryExpr_1_0_4(b, l + 1);
+    if (!r) r = postfixUnaryExpr_1_0_5(b, l + 1);
     if (!r) r = consumeToken(b, NOT);
     exit_section_(b, m, null, r);
     return r;
@@ -2189,9 +2163,28 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  // DOT postfixUnaryExpr
+  // LPAREN argLst? RPAREN
   private static boolean postfixUnaryExpr_1_0_1(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "postfixUnaryExpr_1_0_1")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, LPAREN);
+    r = r && postfixUnaryExpr_1_0_1_1(b, l + 1);
+    r = r && consumeToken(b, RPAREN);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  // argLst?
+  private static boolean postfixUnaryExpr_1_0_1_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "postfixUnaryExpr_1_0_1_1")) return false;
+    argLst(b, l + 1);
+    return true;
+  }
+
+  // DOT postfixUnaryExpr
+  private static boolean postfixUnaryExpr_1_0_2(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "postfixUnaryExpr_1_0_2")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, DOT);
@@ -2201,8 +2194,8 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   // SCOPE_ACCESS postfixUnaryExpr
-  private static boolean postfixUnaryExpr_1_0_4(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "postfixUnaryExpr_1_0_4")) return false;
+  private static boolean postfixUnaryExpr_1_0_5(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "postfixUnaryExpr_1_0_5")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = consumeToken(b, SCOPE_ACCESS);
@@ -2245,42 +2238,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     if (!r) r = consumeToken(b, BITWISE_NOT);
     if (!r) r = consumeToken(b, MUL);
     if (!r) r = consumeToken(b, BITWISE_AND);
-    return r;
-  }
-
-  /* ********************************************************** */
-  // PRINTF LPAREN STRING_LIT (COMMA assignExpr)* RPAREN
-  public static boolean printfCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "printfCall")) return false;
-    if (!nextTokenIs(b, PRINTF)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeTokens(b, 0, PRINTF, LPAREN, STRING_LIT);
-    r = r && printfCall_3(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, PRINTF_CALL, r);
-    return r;
-  }
-
-  // (COMMA assignExpr)*
-  private static boolean printfCall_3(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "printfCall_3")) return false;
-    while (true) {
-      int c = current_position_(b);
-      if (!printfCall_3_0(b, l + 1)) break;
-      if (!empty_element_parsed_guard_(b, "printfCall_3", c)) break;
-    }
-    return true;
-  }
-
-  // COMMA assignExpr
-  private static boolean printfCall_3_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "printfCall_3_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, COMMA);
-    r = r && assignExpr(b, l + 1);
-    exit_section_(b, m, null, r);
     return r;
   }
 
@@ -2450,7 +2407,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // specifierLst? (F LESS dataType GREATER | P) IDENTIFIER (LESS typeLst GREATER)? LPAREN typeLst? RPAREN SEMICOLON
+  // specifierLst? (F LESS dataType GREATER | P) IDENTIFIER (LESS typeLst GREATER)? LPAREN paramTypeLst? RPAREN SEMICOLON
   public static boolean signature(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "signature")) return false;
     boolean r;
@@ -2515,59 +2472,11 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return r;
   }
 
-  // typeLst?
+  // paramTypeLst?
   private static boolean signature_5(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "signature_5")) return false;
-    typeLst(b, l + 1);
+    paramTypeLst(b, l + 1);
     return true;
-  }
-
-  /* ********************************************************** */
-  // SIZEOF (LPAREN assignExpr RPAREN | LESS dataType GREATER LPAREN RPAREN)
-  public static boolean sizeOfCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sizeOfCall")) return false;
-    if (!nextTokenIs(b, SIZEOF)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, SIZEOF);
-    r = r && sizeOfCall_1(b, l + 1);
-    exit_section_(b, m, SIZE_OF_CALL, r);
-    return r;
-  }
-
-  // LPAREN assignExpr RPAREN | LESS dataType GREATER LPAREN RPAREN
-  private static boolean sizeOfCall_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sizeOfCall_1")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = sizeOfCall_1_0(b, l + 1);
-    if (!r) r = sizeOfCall_1_1(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LPAREN assignExpr RPAREN
-  private static boolean sizeOfCall_1_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sizeOfCall_1_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LPAREN);
-    r = r && assignExpr(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LESS dataType GREATER LPAREN RPAREN
-  private static boolean sizeOfCall_1_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sizeOfCall_1_1")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LESS);
-    r = r && dataType(b, l + 1);
-    r = r && consumeTokens(b, 0, GREATER, LPAREN, RPAREN);
-    exit_section_(b, m, null, r);
-    return r;
   }
 
   /* ********************************************************** */
@@ -2604,7 +2513,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr | docCom | lineCom | blockCom)*
+  // (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr)*
   static boolean spiceFile(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "spiceFile")) return false;
     while (true) {
@@ -2615,7 +2524,7 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr | docCom | lineCom | blockCom
+  // mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr
   private static boolean spiceFile_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "spiceFile_0")) return false;
     boolean r;
@@ -2633,9 +2542,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
     if (!r) r = extDecl(b, l + 1);
     if (!r) r = staticAssertStmt(b, l + 1);
     if (!r) r = modAttr(b, l + 1);
-    if (!r) r = docCom(b, l + 1);
-    if (!r) r = lineCom(b, l + 1);
-    if (!r) r = blockCom(b, l + 1);
     return r;
   }
 
@@ -2902,43 +2808,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // SYSCALL LPAREN assignExpr (COMMA assignExpr)* RPAREN
-  public static boolean sysCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sysCall")) return false;
-    if (!nextTokenIs(b, SYSCALL)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeTokens(b, 0, SYSCALL, LPAREN);
-    r = r && assignExpr(b, l + 1);
-    r = r && sysCall_3(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, SYS_CALL, r);
-    return r;
-  }
-
-  // (COMMA assignExpr)*
-  private static boolean sysCall_3(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sysCall_3")) return false;
-    while (true) {
-      int c = current_position_(b);
-      if (!sysCall_3_0(b, l + 1)) break;
-      if (!empty_element_parsed_guard_(b, "sysCall_3", c)) break;
-    }
-    return true;
-  }
-
-  // COMMA assignExpr
-  private static boolean sysCall_3_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "sysCall_3_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, COMMA);
-    r = r && assignExpr(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  /* ********************************************************** */
   // logicalOrExpr (QUESTION_MARK logicalOrExpr? COLON logicalOrExpr)?
   public static boolean ternaryExpr(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "ternaryExpr")) return false;
@@ -3026,54 +2895,6 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // TYPEID (LPAREN assignExpr RPAREN | LESS dataType GREATER LPAREN RPAREN)
-  public static boolean typeIdCall(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "typeIdCall")) return false;
-    if (!nextTokenIs(b, TYPEID)) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, TYPEID);
-    r = r && typeIdCall_1(b, l + 1);
-    exit_section_(b, m, TYPE_ID_CALL, r);
-    return r;
-  }
-
-  // LPAREN assignExpr RPAREN | LESS dataType GREATER LPAREN RPAREN
-  private static boolean typeIdCall_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "typeIdCall_1")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = typeIdCall_1_0(b, l + 1);
-    if (!r) r = typeIdCall_1_1(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LPAREN assignExpr RPAREN
-  private static boolean typeIdCall_1_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "typeIdCall_1_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LPAREN);
-    r = r && assignExpr(b, l + 1);
-    r = r && consumeToken(b, RPAREN);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LESS dataType GREATER LPAREN RPAREN
-  private static boolean typeIdCall_1_1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "typeIdCall_1_1")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LESS);
-    r = r && dataType(b, l + 1);
-    r = r && consumeTokens(b, 0, GREATER, LPAREN, RPAREN);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  /* ********************************************************** */
   // dataType (COMMA dataType)*
   public static boolean typeLst(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "typeLst")) return false;
@@ -3108,12 +2929,12 @@ public class SpiceParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // typeLst (COMMA ELLIPSIS)?
+  // paramTypeLst (COMMA ELLIPSIS)?
   public static boolean typeLstWithEllipsis(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "typeLstWithEllipsis")) return false;
     boolean r;
     Marker m = enter_section_(b, l, _NONE_, TYPE_LST_WITH_ELLIPSIS, "<type lst with ellipsis>");
-    r = typeLst(b, l + 1);
+    r = paramTypeLst(b, l + 1);
     r = r && typeLstWithEllipsis_1(b, l + 1);
     exit_section_(b, l, m, r, false, null);
     return r;

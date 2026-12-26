@@ -5,6 +5,9 @@ import java.util.List;
 import org.jetbrains.annotations.*;
 import com.intellij.psi.PsiElement;
 
-public interface SpiceBlockCom extends PsiElement {
+public interface SpiceParamTypeLst extends PsiElement {
+
+  @NotNull
+  List<SpiceParamType> getParamTypeList();
 
 }

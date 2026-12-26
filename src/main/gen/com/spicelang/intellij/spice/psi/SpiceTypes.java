@@ -10,7 +10,6 @@ public interface SpiceTypes {
 
   IElementType ADDITIVE_EXPR = new SpiceElementType("ADDITIVE_EXPR");
   IElementType ALIAS_DEF = new SpiceElementType("ALIAS_DEF");
-  IElementType ALIGN_OF_CALL = new SpiceElementType("ALIGN_OF_CALL");
   IElementType ANONYMOUS_BLOCK_STMT = new SpiceElementType("ANONYMOUS_BLOCK_STMT");
   IElementType ARG_LST = new SpiceElementType("ARG_LST");
   IElementType ARRAY_INITIALIZATION = new SpiceElementType("ARRAY_INITIALIZATION");
@@ -24,9 +23,7 @@ public interface SpiceTypes {
   IElementType BITWISE_AND_EXPR = new SpiceElementType("BITWISE_AND_EXPR");
   IElementType BITWISE_OR_EXPR = new SpiceElementType("BITWISE_OR_EXPR");
   IElementType BITWISE_XOR_EXPR = new SpiceElementType("BITWISE_XOR_EXPR");
-  IElementType BLOCK_COM = new SpiceElementType("BLOCK_COM");
   IElementType BREAK_STMT = new SpiceElementType("BREAK_STMT");
-  IElementType BUILTIN_CALL = new SpiceElementType("BUILTIN_CALL");
   IElementType CASE_BRANCH = new SpiceElementType("CASE_BRANCH");
   IElementType CASE_CONSTANT = new SpiceElementType("CASE_CONSTANT");
   IElementType CAST_EXPR = new SpiceElementType("CAST_EXPR");
@@ -36,7 +33,6 @@ public interface SpiceTypes {
   IElementType DATA_TYPE = new SpiceElementType("DATA_TYPE");
   IElementType DECL_STMT = new SpiceElementType("DECL_STMT");
   IElementType DEFAULT_BRANCH = new SpiceElementType("DEFAULT_BRANCH");
-  IElementType DOC_COM = new SpiceElementType("DOC_COM");
   IElementType DO_WHILE_LOOP = new SpiceElementType("DO_WHILE_LOOP");
   IElementType ELSE_STMT = new SpiceElementType("ELSE_STMT");
   IElementType ENUM_DEF = new SpiceElementType("ENUM_DEF");
@@ -65,25 +61,22 @@ public interface SpiceTypes {
   IElementType LAMBDA_EXPR = new SpiceElementType("LAMBDA_EXPR");
   IElementType LAMBDA_FUNC = new SpiceElementType("LAMBDA_FUNC");
   IElementType LAMBDA_PROC = new SpiceElementType("LAMBDA_PROC");
-  IElementType LEN_CALL = new SpiceElementType("LEN_CALL");
-  IElementType LINE_COM = new SpiceElementType("LINE_COM");
   IElementType LOGICAL_AND_EXPR = new SpiceElementType("LOGICAL_AND_EXPR");
   IElementType LOGICAL_OR_EXPR = new SpiceElementType("LOGICAL_OR_EXPR");
   IElementType MAIN_FUNCTION_DEF = new SpiceElementType("MAIN_FUNCTION_DEF");
   IElementType MOD_ATTR = new SpiceElementType("MOD_ATTR");
   IElementType MULTIPLICATIVE_EXPR = new SpiceElementType("MULTIPLICATIVE_EXPR");
   IElementType OVERLOADABLE_OP = new SpiceElementType("OVERLOADABLE_OP");
-  IElementType PANIC_CALL = new SpiceElementType("PANIC_CALL");
   IElementType PARAM_LST = new SpiceElementType("PARAM_LST");
+  IElementType PARAM_TYPE = new SpiceElementType("PARAM_TYPE");
+  IElementType PARAM_TYPE_LST = new SpiceElementType("PARAM_TYPE_LST");
   IElementType POSTFIX_UNARY_EXPR = new SpiceElementType("POSTFIX_UNARY_EXPR");
   IElementType PREFIX_UNARY_EXPR = new SpiceElementType("PREFIX_UNARY_EXPR");
-  IElementType PRINTF_CALL = new SpiceElementType("PRINTF_CALL");
   IElementType PROCEDURE_DEF = new SpiceElementType("PROCEDURE_DEF");
   IElementType RELATIONAL_EXPR = new SpiceElementType("RELATIONAL_EXPR");
   IElementType RETURN_STMT = new SpiceElementType("RETURN_STMT");
   IElementType SHIFT_EXPR = new SpiceElementType("SHIFT_EXPR");
   IElementType SIGNATURE = new SpiceElementType("SIGNATURE");
-  IElementType SIZE_OF_CALL = new SpiceElementType("SIZE_OF_CALL");
   IElementType SPECIFIER = new SpiceElementType("SPECIFIER");
   IElementType SPECIFIER_LST = new SpiceElementType("SPECIFIER_LST");
   IElementType STATIC_ASSERT_STMT = new SpiceElementType("STATIC_ASSERT_STMT");
@@ -92,11 +85,9 @@ public interface SpiceTypes {
   IElementType STRUCT_DEF = new SpiceElementType("STRUCT_DEF");
   IElementType STRUCT_INSTANTIATION = new SpiceElementType("STRUCT_INSTANTIATION");
   IElementType SWITCH_STMT = new SpiceElementType("SWITCH_STMT");
-  IElementType SYS_CALL = new SpiceElementType("SYS_CALL");
   IElementType TERNARY_EXPR = new SpiceElementType("TERNARY_EXPR");
   IElementType TOP_LEVEL_DEF_ATTR = new SpiceElementType("TOP_LEVEL_DEF_ATTR");
   IElementType TYPE_ALTS_LST = new SpiceElementType("TYPE_ALTS_LST");
-  IElementType TYPE_ID_CALL = new SpiceElementType("TYPE_ID_CALL");
   IElementType TYPE_LST = new SpiceElementType("TYPE_LST");
   IElementType TYPE_LST_WITH_ELLIPSIS = new SpiceElementType("TYPE_LST_WITH_ELLIPSIS");
   IElementType UNION_DEF = new SpiceElementType("UNION_DEF");
@@ -228,9 +219,6 @@ public interface SpiceTypes {
       else if (type == ALIAS_DEF) {
         return new SpiceAliasDefImpl(node);
       }
-      else if (type == ALIGN_OF_CALL) {
-        return new SpiceAlignOfCallImpl(node);
-      }
       else if (type == ANONYMOUS_BLOCK_STMT) {
         return new SpiceAnonymousBlockStmtImpl(node);
       }
@@ -270,14 +258,8 @@ public interface SpiceTypes {
       else if (type == BITWISE_XOR_EXPR) {
         return new SpiceBitwiseXorExprImpl(node);
       }
-      else if (type == BLOCK_COM) {
-        return new SpiceBlockComImpl(node);
-      }
       else if (type == BREAK_STMT) {
         return new SpiceBreakStmtImpl(node);
-      }
-      else if (type == BUILTIN_CALL) {
-        return new SpiceBuiltinCallImpl(node);
       }
       else if (type == CASE_BRANCH) {
         return new SpiceCaseBranchImpl(node);
@@ -305,9 +287,6 @@ public interface SpiceTypes {
       }
       else if (type == DEFAULT_BRANCH) {
         return new SpiceDefaultBranchImpl(node);
-      }
-      else if (type == DOC_COM) {
-        return new SpiceDocComImpl(node);
       }
       else if (type == DO_WHILE_LOOP) {
         return new SpiceDoWhileLoopImpl(node);
@@ -393,12 +372,6 @@ public interface SpiceTypes {
       else if (type == LAMBDA_PROC) {
         return new SpiceLambdaProcImpl(node);
       }
-      else if (type == LEN_CALL) {
-        return new SpiceLenCallImpl(node);
-      }
-      else if (type == LINE_COM) {
-        return new SpiceLineComImpl(node);
-      }
       else if (type == LOGICAL_AND_EXPR) {
         return new SpiceLogicalAndExprImpl(node);
       }
@@ -417,20 +390,20 @@ public interface SpiceTypes {
       else if (type == OVERLOADABLE_OP) {
         return new SpiceOverloadableOpImpl(node);
       }
-      else if (type == PANIC_CALL) {
-        return new SpicePanicCallImpl(node);
-      }
       else if (type == PARAM_LST) {
         return new SpiceParamLstImpl(node);
+      }
+      else if (type == PARAM_TYPE) {
+        return new SpiceParamTypeImpl(node);
+      }
+      else if (type == PARAM_TYPE_LST) {
+        return new SpiceParamTypeLstImpl(node);
       }
       else if (type == POSTFIX_UNARY_EXPR) {
         return new SpicePostfixUnaryExprImpl(node);
       }
       else if (type == PREFIX_UNARY_EXPR) {
         return new SpicePrefixUnaryExprImpl(node);
-      }
-      else if (type == PRINTF_CALL) {
-        return new SpicePrintfCallImpl(node);
       }
       else if (type == PROCEDURE_DEF) {
         return new SpiceProcedureDefImpl(node);
@@ -446,9 +419,6 @@ public interface SpiceTypes {
       }
       else if (type == SIGNATURE) {
         return new SpiceSignatureImpl(node);
-      }
-      else if (type == SIZE_OF_CALL) {
-        return new SpiceSizeOfCallImpl(node);
       }
       else if (type == SPECIFIER) {
         return new SpiceSpecifierImpl(node);
@@ -474,9 +444,6 @@ public interface SpiceTypes {
       else if (type == SWITCH_STMT) {
         return new SpiceSwitchStmtImpl(node);
       }
-      else if (type == SYS_CALL) {
-        return new SpiceSysCallImpl(node);
-      }
       else if (type == TERNARY_EXPR) {
         return new SpiceTernaryExprImpl(node);
       }
@@ -485,9 +452,6 @@ public interface SpiceTypes {
       }
       else if (type == TYPE_ALTS_LST) {
         return new SpiceTypeAltsLstImpl(node);
-      }
-      else if (type == TYPE_ID_CALL) {
-        return new SpiceTypeIdCallImpl(node);
       }
       else if (type == TYPE_LST) {
         return new SpiceTypeLstImpl(node);

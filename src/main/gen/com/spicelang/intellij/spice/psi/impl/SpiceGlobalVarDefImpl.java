@@ -28,15 +28,15 @@ public class SpiceGlobalVarDefImpl extends ASTWrapperPsiElement implements Spice
   }
 
   @Override
-  @NotNull
-  public SpiceDataType getDataType() {
-    return findNotNullChildByClass(SpiceDataType.class);
+  @Nullable
+  public SpiceAssignExpr getAssignExpr() {
+    return findChildByClass(SpiceAssignExpr.class);
   }
 
   @Override
-  @Nullable
-  public SpiceValue getValue() {
-    return findChildByClass(SpiceValue.class);
+  @NotNull
+  public SpiceDataType getDataType() {
+    return findNotNullChildByClass(SpiceDataType.class);
   }
 
 }

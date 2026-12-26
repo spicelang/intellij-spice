@@ -28,15 +28,21 @@ public class SpiceFieldImpl extends ASTWrapperPsiElement implements SpiceField {
   }
 
   @Override
-  @Nullable
-  public SpiceAssignExpr getAssignExpr() {
-    return findChildByClass(SpiceAssignExpr.class);
-  }
-
-  @Override
   @NotNull
   public SpiceDataType getDataType() {
     return findNotNullChildByClass(SpiceDataType.class);
+  }
+
+  @Override
+  @Nullable
+  public SpiceTernaryExpr getTernaryExpr() {
+    return findChildByClass(SpiceTernaryExpr.class);
+  }
+
+  @Override
+  @Nullable
+  public SpiceTopLevelDefAttr getTopLevelDefAttr() {
+    return findChildByClass(SpiceTopLevelDefAttr.class);
   }
 
 }

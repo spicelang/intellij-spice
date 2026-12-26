@@ -103,6 +103,13 @@ tasks {
         gradleVersion = properties("gradleVersion")
     }
 
+    // The parsing test reads the standard library of the compiler, so changes there have to run the tests again
+    test {
+        inputs.files(fileTree(System.getenv("SPICE_STD_DIR") ?: "../spice/std") { include("**/*.spice") })
+            .withPropertyName("spiceStd")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    }
+
     patchPluginXml {
         version = properties("pluginVersion")
         sinceBuild.set(properties("pluginSinceBuild"))
