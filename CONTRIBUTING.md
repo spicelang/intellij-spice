@@ -22,7 +22,16 @@ git tag 1.0.15 && git push origin 1.0.15
 ```
 The workflow tests and builds the plugin, publishes it to the JetBrains Marketplace and creates the GitHub release.
 It fails, if the tag does not match `pluginVersion`, `CHANGELOG.md` has no section for it, or the commit is not on `main`.
-If it fails for another reason, run it again under "Actions".
+If it fails for another reason before the plugin is published, run it again under "Actions".
+
+If publishing succeeded and only the GitHub release failed, do not run the workflow again, as it would upload the same version
+a second time. Create the release by hand instead:
+```sh
+git switch --detach 1.0.15
+./gradlew buildPlugin
+./gradlew -q --no-configuration-cache getChangelog --project-version=1.0.15 --no-header > build/notes.md
+gh release create 1.0.15 build/distributions/intellij-spice-1.0.15.zip --verify-tag --title v1.0.15 --notes-file build/notes.md
+```
 
 The workflow needs the secret `PUBLISH_TOKEN`, a [Marketplace token](https://plugins.jetbrains.com/author/me/tokens). To sign the
 plugin, it also needs [`CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD`](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html).

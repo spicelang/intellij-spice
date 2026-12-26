@@ -11,6 +11,8 @@ on:
 concurrency:
   group: release
   cancel-in-progress: false
+  # Otherwise a newer tag would cancel the release, that waits for its turn
+  queue: max
 
 jobs:
   release:
