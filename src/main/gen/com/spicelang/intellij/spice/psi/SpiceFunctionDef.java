@@ -19,7 +19,7 @@ public interface SpiceFunctionDef extends PsiElement {
   @Nullable
   SpiceSpecifierLst getSpecifierLst();
 
-  @NotNull
+  @Nullable
   SpiceStmtLst getStmtLst();
 
   @Nullable

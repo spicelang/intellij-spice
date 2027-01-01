@@ -52,9 +52,9 @@ public class SpiceFunctionDefImpl extends ASTWrapperPsiElement implements SpiceF
   }
 
   @Override
-  @NotNull
+  @Nullable
   public SpiceStmtLst getStmtLst() {
-    return findNotNullChildByClass(SpiceStmtLst.class);
+    return findChildByClass(SpiceStmtLst.class);
   }
 
   @Override
