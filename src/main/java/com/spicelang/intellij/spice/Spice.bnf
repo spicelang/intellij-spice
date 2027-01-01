@@ -4,6 +4,7 @@
 
 {
   parserClass="com.spicelang.intellij.spice.SpiceParser"
+  parserUtilClass="com.spicelang.intellij.spice.SpiceParserUtil"
   extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
 
   psiClassPrefix="Spice"
@@ -35,15 +36,17 @@
 }
 
 // Top level definitions and declarations
-spiceFile ::= (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr)*
-mainFunctionDef ::= topLevelDefAttr? F LESS TYPE_INT GREATER MAIN LPAREN paramLst? RPAREN stmtLst
-functionDef ::= topLevelDefAttr? specifierLst? F LESS dataType GREATER functionName (LESS typeLst GREATER)? LPAREN paramLst? RPAREN stmtLst
-procedureDef ::= topLevelDefAttr? specifierLst? P functionName (LESS typeLst GREATER)? LPAREN paramLst? RPAREN stmtLst
+// Error recovery: a rule with a pin is kept, once the pinned part matched, even if the rest is broken. Where nothing matches, the
+// skip functions of SpiceParserUtil resume at the next line, statement or declaration.
+spiceFile ::= (mainFunctionDef | functionDef | procedureDef | structDef | interfaceDef | unionDef | enumDef | genericTypeDef | aliasDef | globalVarDef | importDef | extDecl | staticAssertStmt | modAttr | <<skipBrokenDeclaration>>)*
+mainFunctionDef ::= topLevelDefAttr? F LESS TYPE_INT GREATER MAIN LPAREN paramLst? RPAREN stmtLst {pin="MAIN"}
+functionDef ::= topLevelDefAttr? specifierLst? F LESS dataType GREATER functionName (LESS typeLst GREATER)? LPAREN paramLst? RPAREN stmtLst {pin="functionName"}
+procedureDef ::= topLevelDefAttr? specifierLst? P functionName (LESS typeLst GREATER)? LPAREN paramLst? RPAREN stmtLst {pin="functionName"}
 functionName ::= (TYPE_IDENTIFIER DOT)? IDENTIFIER | OPERATOR overloadableOp
-structDef ::= topLevelDefAttr? specifierLst? TYPE TYPE_IDENTIFIER (LESS typeLst GREATER)? STRUCT (COLON typeLst)? LBRACE field* RBRACE
-interfaceDef ::= topLevelDefAttr? specifierLst? TYPE TYPE_IDENTIFIER (LESS typeLst GREATER)? INTERFACE LBRACE signature* RBRACE
-unionDef ::= topLevelDefAttr? specifierLst? TYPE TYPE_IDENTIFIER (LESS typeLst GREATER)? UNION LBRACE field* RBRACE
-enumDef ::= specifierLst? TYPE TYPE_IDENTIFIER ENUM LBRACE enumItemLst RBRACE
+structDef ::= topLevelDefAttr? specifierLst? TYPE TYPE_IDENTIFIER (LESS typeLst GREATER)? STRUCT (COLON typeLst)? LBRACE (field | <<skipBrokenLine>>)* RBRACE {pin="STRUCT"}
+interfaceDef ::= topLevelDefAttr? specifierLst? TYPE TYPE_IDENTIFIER (LESS typeLst GREATER)? INTERFACE LBRACE (signature | <<skipBrokenLine>>)* RBRACE {pin="INTERFACE"}
+unionDef ::= topLevelDefAttr? specifierLst? TYPE TYPE_IDENTIFIER (LESS typeLst GREATER)? UNION LBRACE (field | <<skipBrokenLine>>)* RBRACE {pin="UNION"}
+enumDef ::= specifierLst? TYPE TYPE_IDENTIFIER ENUM LBRACE (enumItemLst | <<skipBrokenLine>>) <<skipBrokenLine>>* RBRACE {pin="ENUM"}
 genericTypeDef ::= TYPE TYPE_IDENTIFIER typeAltsLst SEMICOLON
 aliasDef ::= specifierLst? TYPE TYPE_IDENTIFIER ALIAS dataType SEMICOLON
 globalVarDef ::= dataType TYPE_IDENTIFIER (ASSIGN assignExpr)? SEMICOLON
@@ -66,7 +69,7 @@ defaultBranch ::= DEFAULT COLON stmtLst
 anonymousBlockStmt ::= stmtLst
 
 // Statements, declarations, definitions and lists
-stmtLst ::= LBRACE (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | staticAssertStmt | unsafeBlock | anonymousBlockStmt)* RBRACE
+stmtLst ::= LBRACE (stmt | forLoop | foreachLoop | whileLoop | doWhileLoop | ifStmt | switchStmt | assertStmt | staticAssertStmt | unsafeBlock | anonymousBlockStmt | <<skipBrokenLine>>)* RBRACE {pin=1}
 typeLstWithEllipsis ::= paramTypeLst (COMMA ELLIPSIS)?
 paramTypeLst ::= paramType (COMMA paramType)*
 paramType ::= dataType IDENTIFIER? (ASSIGN ternaryExpr)?

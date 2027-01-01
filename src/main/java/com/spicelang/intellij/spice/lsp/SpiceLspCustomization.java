@@ -6,6 +6,8 @@ package com.spicelang.intellij.spice.lsp;
 
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.platform.lsp.api.customization.LspCustomization;
+import com.intellij.platform.lsp.api.customization.LspDocumentSymbolCustomizer;
+import com.intellij.platform.lsp.api.customization.LspDocumentSymbolDisabled;
 import com.intellij.platform.lsp.api.customization.LspFindReferencesCustomizer;
 import com.intellij.platform.lsp.api.customization.LspFindReferencesDisabled;
 import com.intellij.platform.lsp.api.customization.LspGoToDefinitionCustomizer;
@@ -54,6 +56,14 @@ final class SpiceLspCustomization extends LspCustomization {
     @Override
     public LspFindReferencesCustomizer getFindReferencesCustomizer() {
         return LspFindReferencesDisabled.INSTANCE;
+    }
+
+    // The IDE waits for the symbols on the UI thread, while the server may be busy with an analysis for a second or more. The
+    // structure view and the breadcrumbs of the plugin use its syntax tree instead
+    @NotNull
+    @Override
+    public LspDocumentSymbolCustomizer getDocumentSymbolCustomizer() {
+        return LspDocumentSymbolDisabled.INSTANCE;
     }
 
     @NotNull

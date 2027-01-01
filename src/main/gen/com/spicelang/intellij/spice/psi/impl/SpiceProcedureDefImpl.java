@@ -46,9 +46,9 @@ public class SpiceProcedureDefImpl extends ASTWrapperPsiElement implements Spice
   }
 
   @Override
-  @NotNull
+  @Nullable
   public SpiceStmtLst getStmtLst() {
-    return findNotNullChildByClass(SpiceStmtLst.class);
+    return findChildByClass(SpiceStmtLst.class);
   }
 
   @Override

@@ -71,6 +71,13 @@
                 displayName="Spice"/>
         <enterHandlerDelegate
                 implementation="com.spicelang.intellij.spice.SpiceEnterHandler"/>
+        <lang.psiStructureViewFactory
+                language="Spice"
+                implementationClass="com.spicelang.intellij.spice.SpiceStructureViewFactory"/>
+        <breadcrumbsInfoProvider
+                implementation="com.spicelang.intellij.spice.SpiceBreadcrumbsProvider"/>
+        <fileBasedIndex
+                implementation="com.spicelang.intellij.spice.SpiceSymbolIndex"/>
         <gotoSymbolContributor
                 implementation="com.spicelang.intellij.spice.SpiceChooseByNameContributor"/>
         <configurationType

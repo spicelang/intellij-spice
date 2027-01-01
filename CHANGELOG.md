@@ -1,6 +1,9 @@
 # IntelliJ Spice Changelog
 
 ## [Unreleased]
+- Fix the IDE hanging, while the structure view waits for the language server. The structure view, the breadcrumbs and the sticky lines no longer ask the server
+- Speed up Go to Symbol in large projects
+- Continue parsing behind syntax errors, so that the following code keeps its structure
 
 ## [1.0.16]
 - Add support for rvalue references (`&&`)

@@ -5,118 +5,122 @@
 package com.spicelang.intellij.spice;
 
 import com.intellij.icons.AllIcons;
-import com.intellij.lang.ASTNode;
-import com.intellij.openapi.project.Project;
-import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.psi.PsiElement;
-import com.intellij.psi.PsiFile;
-import com.intellij.psi.PsiManager;
-import com.intellij.psi.search.FileTypeIndex;
-import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.psi.tree.IElementType;
-import com.intellij.psi.util.PsiTreeUtil;
-import com.spicelang.intellij.spice.psi.*;
+import com.intellij.psi.tree.TokenSet;
+import com.spicelang.intellij.spice.psi.SpiceTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 /**
- * Collects the named, top-level (and member) declarations of Spice files for the go-to-symbol
- * contributor. The language server cannot search the symbols of a workspace.
+ * Finds the named, top-level (and member) declarations in the syntax tree of Spice files, for the structure view, the
+ * breadcrumbs and the go-to-symbol contributor. The language server is too slow for the first two, as the IDE waits for it on
+ * the UI thread, and it cannot search the symbols of a workspace.
  */
 public final class SpiceSymbolUtil {
 
-    public enum Kind {FUNCTION, PROCEDURE, STRUCT, INTERFACE, UNION, ENUM, ENUM_ITEM, FIELD, SIGNATURE, GLOBAL_VAR, ALIAS, GENERIC_TYPE}
+    public enum Kind {MAIN, FUNCTION, PROCEDURE, EXT, STRUCT, INTERFACE, UNION, ENUM, ENUM_ITEM, FIELD, SIGNATURE, GLOBAL_VAR, ALIAS, GENERIC_TYPE}
 
-    /** A named declaration: its simple name, the identifier leaf to navigate to, and what kind it is. */
-    public static final class Symbol {
-        public final String name;
-        public final PsiElement nameElement;
-        public final Kind kind;
+    /**
+     * A named declaration
+     *
+     * @param element     The whole declaration
+     * @param nameElement What names it
+     * @param name        The simple name
+     * @param displayName The name as the structure view shows it: a method with its struct, an operator with the keyword
+     * @param kind        What kind it is
+     */
+    public record Declaration(@NotNull PsiElement element, @NotNull PsiElement nameElement, @NotNull String name,
+                              @NotNull String displayName, @NotNull Kind kind) {
 
-        Symbol(@NotNull String name, @NotNull PsiElement nameElement, @NotNull Kind kind) {
-            this.name = name;
-            this.nameElement = nameElement;
-            this.kind = kind;
+        /** Whether go-to-symbol offers it */
+        public boolean isSearchable() {
+            // Neither the entry point and operators, that have no name of their own, nor external functions
+            return kind != Kind.MAIN && kind != Kind.EXT && !isOperator();
+        }
+
+        private boolean isOperator() {
+            // Only an operator overload is named by its whole function name, which contains the keyword
+            return nameElement.getNode().getElementType() == SpiceTypes.FUNCTION_NAME
+                    && nameElement.getNode().findChildByType(SpiceTypes.OPERATOR) != null;
         }
     }
+
+    // Declarations do not occur below these, so there is no need to search them
+    private static final TokenSet BODIES = TokenSet.create(SpiceTypes.STMT_LST);
 
     private SpiceSymbolUtil() {
     }
 
-    public static @NotNull List<Symbol> findSymbols(@NotNull Project project) {
-        List<Symbol> result = new ArrayList<>();
-        Collection<VirtualFile> files = FileTypeIndex.getFiles(SpiceFileType.INSTANCE, GlobalSearchScope.allScope(project));
-        for (VirtualFile virtualFile : files) {
-            PsiFile psiFile = PsiManager.getInstance(project).findFile(virtualFile);
-            if (psiFile instanceof SpiceFile) collectSymbols((SpiceFile) psiFile, result);
-        }
+    /** The declarations below an element, without the ones, that are nested in other declarations */
+    public static @NotNull List<Declaration> childDeclarations(@NotNull PsiElement parent) {
+        List<Declaration> result = new ArrayList<>();
+        collect(parent, result);
         return result;
     }
 
-    public static @NotNull List<Symbol> findSymbols(@NotNull Project project, @NotNull String name) {
-        List<Symbol> result = new ArrayList<>();
-        for (Symbol symbol : findSymbols(project)) {
-            if (symbol.name.equals(name)) result.add(symbol);
-        }
-        return result;
-    }
-
-    private static void collectSymbols(@NotNull SpiceFile file, @NotNull List<Symbol> out) {
-        // Each kind is collected independently with a deep search, so a single malformed node
-        // (or an unexpected nesting) cannot prevent the remaining declarations from being found.
-        for (SpiceFunctionDef def : PsiTreeUtil.findChildrenOfType(file, SpiceFunctionDef.class)) {
-            addToken(out, def.getFunctionName(), SpiceTypes.IDENTIFIER, Kind.FUNCTION);
-        }
-        for (SpiceProcedureDef def : PsiTreeUtil.findChildrenOfType(file, SpiceProcedureDef.class)) {
-            addToken(out, def.getFunctionName(), SpiceTypes.IDENTIFIER, Kind.PROCEDURE);
-        }
-        for (SpiceStructDef def : PsiTreeUtil.findChildrenOfType(file, SpiceStructDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.STRUCT);
-        }
-        for (SpiceInterfaceDef def : PsiTreeUtil.findChildrenOfType(file, SpiceInterfaceDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.INTERFACE);
-        }
-        for (SpiceUnionDef def : PsiTreeUtil.findChildrenOfType(file, SpiceUnionDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.UNION);
-        }
-        for (SpiceEnumDef def : PsiTreeUtil.findChildrenOfType(file, SpiceEnumDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.ENUM);
-        }
-        for (SpiceGlobalVarDef def : PsiTreeUtil.findChildrenOfType(file, SpiceGlobalVarDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.GLOBAL_VAR);
-        }
-        for (SpiceAliasDef def : PsiTreeUtil.findChildrenOfType(file, SpiceAliasDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.ALIAS);
-        }
-        for (SpiceGenericTypeDef def : PsiTreeUtil.findChildrenOfType(file, SpiceGenericTypeDef.class)) {
-            addToken(out, def, SpiceTypes.TYPE_IDENTIFIER, Kind.GENERIC_TYPE);
-        }
-        for (SpiceField field : PsiTreeUtil.findChildrenOfType(file, SpiceField.class)) {
-            addToken(out, field, SpiceTypes.IDENTIFIER, Kind.FIELD);
-        }
-        for (SpiceSignature signature : PsiTreeUtil.findChildrenOfType(file, SpiceSignature.class)) {
-            addToken(out, signature, SpiceTypes.IDENTIFIER, Kind.SIGNATURE);
-        }
-        for (SpiceEnumItem item : PsiTreeUtil.findChildrenOfType(file, SpiceEnumItem.class)) {
-            addToken(out, item, SpiceTypes.TYPE_IDENTIFIER, Kind.ENUM_ITEM);
+    private static void collect(@NotNull PsiElement parent, @NotNull List<Declaration> out) {
+        for (PsiElement child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child.getFirstChild() == null || BODIES.contains(child.getNode().getElementType())) continue;
+            ProgressManager.checkCanceled();
+            Declaration declaration = declarationOf(child);
+            if (declaration != null) {
+                out.add(declaration);
+            } else {
+                collect(child, out);
+            }
         }
     }
 
-    private static void addToken(@NotNull List<Symbol> out, @Nullable PsiElement parent, @NotNull IElementType type, @NotNull Kind kind) {
-        if (parent == null) return;
-        ASTNode node = parent.getNode().findChildByType(type);
-        if (node == null) return;
-        out.add(new Symbol(node.getText(), node.getPsi(), kind));
+    /** The declaration, that the element is, or null, if it is none or has no name */
+    public static @Nullable Declaration declarationOf(@NotNull PsiElement element) {
+        if (element.getNode() == null) return null;
+        IElementType type = element.getNode().getElementType();
+
+        if (type == SpiceTypes.FUNCTION_DEF) return functionDeclaration(element, Kind.FUNCTION);
+        if (type == SpiceTypes.PROCEDURE_DEF) return functionDeclaration(element, Kind.PROCEDURE);
+        if (type == SpiceTypes.MAIN_FUNCTION_DEF) return declaration(element, Kind.MAIN, SpiceTypes.MAIN);
+        if (type == SpiceTypes.EXT_DECL) return declaration(element, Kind.EXT, SpiceTypes.IDENTIFIER, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.STRUCT_DEF) return declaration(element, Kind.STRUCT, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.INTERFACE_DEF) return declaration(element, Kind.INTERFACE, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.UNION_DEF) return declaration(element, Kind.UNION, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.ENUM_DEF) return declaration(element, Kind.ENUM, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.ENUM_ITEM) return declaration(element, Kind.ENUM_ITEM, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.GLOBAL_VAR_DEF) return declaration(element, Kind.GLOBAL_VAR, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.ALIAS_DEF) return declaration(element, Kind.ALIAS, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.GENERIC_TYPE_DEF) return declaration(element, Kind.GENERIC_TYPE, SpiceTypes.TYPE_IDENTIFIER);
+        if (type == SpiceTypes.FIELD) return declaration(element, Kind.FIELD, SpiceTypes.IDENTIFIER);
+        if (type == SpiceTypes.SIGNATURE) return declaration(element, Kind.SIGNATURE, SpiceTypes.IDENTIFIER);
+        return null;
+    }
+
+    private static @Nullable Declaration declaration(@NotNull PsiElement element, @NotNull Kind kind,
+                                                     IElementType @NotNull ... nameTypes) {
+        var node = element.getNode().findChildByType(TokenSet.create(nameTypes));
+        if (node == null) return null;
+        return new Declaration(element, node.getPsi(), node.getText(), node.getText(), kind);
+    }
+
+    private static @Nullable Declaration functionDeclaration(@NotNull PsiElement element, @NotNull Kind kind) {
+        var functionName = element.getNode().findChildByType(SpiceTypes.FUNCTION_NAME);
+        if (functionName == null) return null;
+        String displayName = functionName.getText();
+        var identifier = functionName.findChildByType(SpiceTypes.IDENTIFIER);
+        if (identifier == null) {
+            // An operator overload is named by its operator
+            return new Declaration(element, functionName.getPsi(), displayName, displayName, kind);
+        }
+        return new Declaration(element, identifier.getPsi(), identifier.getText(), displayName, kind);
     }
 
     public static @NotNull Icon iconFor(@NotNull Kind kind) {
         return switch (kind) {
-            case FUNCTION, PROCEDURE -> AllIcons.Nodes.Method;
+            case MAIN, FUNCTION, PROCEDURE, EXT -> AllIcons.Nodes.Method;
             case SIGNATURE -> AllIcons.Nodes.AbstractMethod;
             case STRUCT, ALIAS, GENERIC_TYPE -> AllIcons.Nodes.Class;
             case INTERFACE -> AllIcons.Nodes.Interface;

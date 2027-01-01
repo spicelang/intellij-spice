@@ -28,9 +28,9 @@ public class SpiceEnumDefImpl extends ASTWrapperPsiElement implements SpiceEnumD
   }
 
   @Override
-  @NotNull
+  @Nullable
   public SpiceEnumItemLst getEnumItemLst() {
-    return findNotNullChildByClass(SpiceEnumItemLst.class);
+    return findChildByClass(SpiceEnumItemLst.class);
   }
 
   @Override

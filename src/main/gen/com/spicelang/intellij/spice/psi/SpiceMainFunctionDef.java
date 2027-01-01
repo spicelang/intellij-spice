@@ -10,7 +10,7 @@ public interface SpiceMainFunctionDef extends PsiElement {
   @Nullable
   SpiceParamLst getParamLst();
 
-  @NotNull
+  @Nullable
   SpiceStmtLst getStmtLst();
 
   @Nullable
