@@ -81,6 +81,17 @@ public class SpiceSymbolTest extends BasePlatformTestCase {
         assertOutline("E c", "type E enum {\n    1\n}\np c() {}\n");
     }
 
+    public void testGoToSymbolOfNamesLikeOperator() {
+        myFixture.addFileToProject("operators.spice", """
+                p operators() {}
+                f<int> Point.operatorCount() { return 1; }
+                p operator*=(Point& a, Point b) {}
+                """);
+        var names = Arrays.asList(new SpiceChooseByNameContributor().getNames(getProject(), false));
+        assertContainsElements(names, "operators", "operatorCount");
+        assertDoesntContain(names, "operator*=");
+    }
+
     private void assertOutline(String names, String code) {
         var file = myFixture.configureByText("broken.spice", code);
         var found = new ArrayList<String>();

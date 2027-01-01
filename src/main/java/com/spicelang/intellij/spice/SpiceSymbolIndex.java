@@ -47,7 +47,7 @@ public class SpiceSymbolIndex extends FileBasedIndexExtension<String, List<Spice
     // Has to be raised, whenever the grammar or the collected declarations change
     @Override
     public int getVersion() {
-        return 2;
+        return 3;
     }
 
     @Override

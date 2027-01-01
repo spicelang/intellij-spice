@@ -41,7 +41,13 @@ public final class SpiceSymbolUtil {
         /** Whether go-to-symbol offers it */
         public boolean isSearchable() {
             // Neither the entry point and operators, that have no name of their own, nor external functions
-            return kind != Kind.MAIN && kind != Kind.EXT && !displayName.startsWith("operator");
+            return kind != Kind.MAIN && kind != Kind.EXT && !isOperator();
+        }
+
+        private boolean isOperator() {
+            // Only an operator overload is named by its whole function name, which contains the keyword
+            return nameElement.getNode().getElementType() == SpiceTypes.FUNCTION_NAME
+                    && nameElement.getNode().findChildByType(SpiceTypes.OPERATOR) != null;
         }
     }
 
